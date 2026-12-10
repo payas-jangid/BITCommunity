@@ -4,13 +4,13 @@ export default function AuthLayout() {
   return (
     <Stack
       screenOptions={{
-        headerShown: false, // Hides the top navigation header bar
-        contentStyle: { backgroundColor: "#ffffff" }, // Sets a clean default white background
+        headerShown: false,
+        contentStyle: { backgroundColor: "#F8FAFC" },
       }}
     >
-      {/* Explicitly register your sign-in screen inside the auth stack */}
-      <Stack.Screen name="get-started"/>
+      <Stack.Screen name="get-started" />
       <Stack.Screen name="sign-in" />
+      <Stack.Screen name="sign-up" />
     </Stack>
   );
 }

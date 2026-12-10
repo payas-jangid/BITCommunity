@@ -1,93 +1,111 @@
 import { Router, Request, Response } from "express";
 import { Webhook } from "svix";
-import { PrismaClient } from "@prisma/client";
 import bodyParser from "body-parser";
+import { prisma } from "../lib/prisma";
 
 const router = Router();
-const prisma = new PrismaClient();
 
-// Grab the Webhook Secret from your Clerk Dashboard settings
+interface ClerkWebhookEvent {
+  type: string;
+  data: {
+    id: string;
+    email_addresses?: Array<{ id?: string; email_address?: string }>;
+    primary_email_address_id?: string;
+    first_name?: string | null;
+    last_name?: string | null;
+    image_url?: string | null;
+  };
+}
 
 router.post(
   "/clerk",
-  bodyParser.raw({ type: "application/json" }), // Read the pristine, unparsed raw body byte stream
+  bodyParser.raw({ type: "application/json" }),
   async (req: Request, res: Response): Promise<void> => {
     const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
     if (!WEBHOOK_SECRET) {
-      console.error(
-        "❌ CLERK_WEBHOOK_SECRET is missing from environmental configuration.",
-      );
+      console.error("❌ CLERK_WEBHOOK_SECRET is missing from configuration.");
       res
         .status(500)
         .json({ error: "Server missing webhook verification keys." });
       return;
-    } // Extract the cryptographic signature tracking headers from Clerk
+    }
 
-    const svix_id = req.headers["svix-id"] as string;
-    const svix_timestamp = req.headers["svix-timestamp"] as string;
-    const svix_signature = req.headers["svix-signature"] as string;
+    const svixId = req.headers["svix-id"] as string | undefined;
+    const svixTimestamp = req.headers["svix-timestamp"] as string | undefined;
+    const svixSignature = req.headers["svix-signature"] as string | undefined;
 
-    if (!svix_id || !svix_timestamp || !svix_signature) {
+    if (!svixId || !svixTimestamp || !svixSignature) {
       res.status(400).json({ error: "Missing required verification headers." });
       return;
     }
 
-    const payload = req.body.toString();
+    const payload = Buffer.isBuffer(req.body)
+      ? req.body.toString("utf8")
+      : JSON.stringify(req.body);
     const wh = new Webhook(WEBHOOK_SECRET);
 
-    let evt: any;
+    let evt: ClerkWebhookEvent;
 
     try {
-      // Cryptographically verify the payload authenticity
       evt = wh.verify(payload, {
-        "svix-id": svix_id,
-        "svix-timestamp": svix_timestamp,
-        "svix-signature": svix_signature,
-      });
+        "svix-id": svixId,
+        "svix-timestamp": svixTimestamp,
+        "svix-signature": svixSignature,
+      }) as ClerkWebhookEvent;
     } catch (err) {
       console.error("❌ Webhook verification failed signature matching:", err);
       res
         .status(400)
         .json({ error: "Invalid signature verification payload." });
       return;
-    } // Destructure event details
+    }
 
-    const { id: clerkId, email_addresses, first_name, last_name } = evt.data;
+    const {
+      id: clerkId,
+      email_addresses,
+      primary_email_address_id,
+      first_name,
+      last_name,
+      image_url,
+    } = evt.data;
     const eventType = evt.type;
 
-    console.log(`📥 Received secure Clerk webhook event: ${eventType}`); // Handle user registration event
+    console.log(`📥 Received secure Clerk webhook event: ${eventType}`);
 
-    if (eventType === "user.created") {
-      const primaryEmail = email_addresses?.[0]?.email_address || "";
-      const fullName =
-        `${first_name || ""} ${last_name || ""}`.trim() || "Campus Student";
+    const primaryEmail =
+      email_addresses?.find((e) => e.id === primary_email_address_id)
+        ?.email_address ??
+      email_addresses?.[0]?.email_address ??
+      `${clerkId}@bitmesra.ac.in`;
+    const fullName =
+      `${first_name ?? ""} ${last_name ?? ""}`.trim() || "Campus Student";
 
-      try {
-        // Sync straight to your Prisma database schema
-        const newUser = await prisma.user.create({
-          data: {
+    try {
+      if (eventType === "user.created" || eventType === "user.updated") {
+        await prisma.user.upsert({
+          where: { ClerkId: clerkId },
+          update: {
+            email: primaryEmail,
+            ...(fullName !== "Campus Student" ? { name: fullName } : {}),
+            ...(image_url ? { avatarUrl: image_url } : {}),
+          },
+          create: {
             ClerkId: clerkId,
             email: primaryEmail,
             name: fullName,
-            branch: "Unassigned", // Fill out via an onboarding screen later
+            avatarUrl: image_url ?? null,
+            branch: "Unassigned",
             role: "STUDENT",
           },
         });
-
-        console.log(
-          `✅ Student database record synchronized flawlessly for: ${newUser.email}`,
-        );
-      } catch (dbError) {
-        console.error(
-          "❌ Prisma database sync write execution crashed:",
-          dbError,
-        );
-        res
-          .status(500)
-          .json({ error: "Failed to write user row to PostgreSQL." });
-        return;
       }
-    } // Acknowledge receipt back to Clerk's servers instantly
+    } catch (dbError) {
+      console.error("❌ Prisma webhook sync failed:", dbError);
+      res
+        .status(500)
+        .json({ error: "Failed to synchronize user row in PostgreSQL." });
+      return;
+    }
 
     res.status(200).json({ success: true });
   },

@@ -1,12 +1,37 @@
-import axios, { AxiosInstance } from "axios";
+import { AxiosInstance, create as createAxios } from "axios";
+import Constants from "expo-constants";
 import { useAuth } from "@clerk/expo";
-import { useEffect, useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { Platform } from "react-native";
 
-export const BASE_URL = "http://192.168.1.8:5000/api";
+function resolveServerOrigin(): string {
+  const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (envUrl) {
+    return envUrl.replace(/\/api\/?$/i, "").replace(/\/+$/, "");
+  }
 
-const api = axios.create({
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    const host = hostUri.split(":")[0];
+    if (host) {
+      return `http://${host}:5000`;
+    }
+  }
+
+  if (Platform.OS === "android") {
+    return "http://10.0.2.2:5000";
+  }
+
+  return "http://localhost:5000";
+}
+
+export const SERVER_URL = resolveServerOrigin();
+export const BASE_URL = `${SERVER_URL}/api`;
+export const SOCKET_URL = SERVER_URL;
+
+const api = createAxios({
   baseURL: BASE_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -14,10 +39,11 @@ const api = axios.create({
 
 export function useAuthenticated(): AxiosInstance {
   const { getToken } = useAuth();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
 
-  // useMemo ensures we don't recreate the interceptor configuration on every single component re-render
-  const authenticatedApi = useMemo(() => {
-    const instance = axios.create({
+  return useMemo(() => {
+    const instance = createAxios({
       baseURL: BASE_URL,
       timeout: 30000,
       headers: {
@@ -28,34 +54,20 @@ export function useAuthenticated(): AxiosInstance {
     instance.interceptors.request.use(
       async (config) => {
         try {
-          // Pulls the fresh, active session JWT straight from Clerk's internal state manager
-          const token = await getToken();
-
-          console.log(
-            "✈️ OUTGOING TOKEN TO BACKEND:",
-            token ? `${token.substring(0, 15)}...` : "NULL/EMPTY",
-          );
-
+          const token = await getTokenRef.current();
           if (token) {
             config.headers.Authorization = `Bearer ${token}`;
           }
         } catch (error) {
-          console.error(
-            "❌ Failed to append Clerk token to Axios request:",
-            error,
-          );
+          console.error("❌ Failed to attach Clerk session token:", error);
         }
         return config;
       },
-      (error) => {
-        return Promise.reject(error);
-      },
+      (error) => Promise.reject(error),
     );
 
     return instance;
   }, []);
-
-  return authenticatedApi;
 }
 
 export default api;

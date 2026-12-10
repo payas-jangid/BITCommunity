@@ -1,79 +1,79 @@
-import { Slot, useRouter, useSegments } from "expo-router";
+import "@/global.css";
 import { ClerkProvider, useAuth } from "@clerk/expo";
+import { Slot, useRouter, useSegments } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, Text, View } from "react-native";
+import { UserProfileProvider } from "@/context/UserProfileContext";
 
-const tokenCache = {
-  async getToken(key: string) {
-    try {
-      const item = await SecureStore.getItemAsync(key);
-      if (item) {
-        console.log(`🔑 TokenCache: Successfully retrieved token for [${key}]`);
-      } else {
-        console.log(
-          `🔑 TokenCache: No token found in secure storage for [${key}]`,
-        );
-      }
-      return item;
-    } catch (error) {
-      console.error("❌ TokenCache retrieval failure:", error);
-      await SecureStore.deleteItemAsync(key);
-      return null;
-    }
-  },
-  async saveToken(key: string, value: string) {
-    try {
-      await SecureStore.setItemAsync(key, value);
-      console.log(`📝 TokenCache: Securely saved token for [${key}]`);
-    } catch (err) {
-      console.error("❌ TokenCache save failure:", err);
-    }
-  },
-  async clearToken(key: string) {
-    try {
-      await SecureStore.deleteItemAsync(key);
-      console.log(`🧹 TokenCache: Cleared token for [${key}]`);
-    } catch (err) {
-      console.error("❌ TokenCache clear failure:", err);
-    }
-  },
-};
+const tokenCache =
+  Platform.OS === "web"
+    ? undefined
+    : {
+        async getToken(key: string) {
+          try {
+            return await SecureStore.getItemAsync(key);
+          } catch (error) {
+            console.error("❌ TokenCache retrieval failure:", error);
+            await SecureStore.deleteItemAsync(key);
+            return null;
+          }
+        },
+        async saveToken(key: string, value: string) {
+          try {
+            await SecureStore.setItemAsync(key, value);
+          } catch (err) {
+            console.error("❌ TokenCache save failure:", err);
+          }
+        },
+        async clearToken(key: string) {
+          try {
+            await SecureStore.deleteItemAsync(key);
+          } catch (err) {
+            console.error("❌ TokenCache clear failure:", err);
+          }
+        },
+      };
 
 function InitialLayout() {
   const { isLoaded, isSignedIn } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const firstSegment = segments[0];
 
   useEffect(() => {
     if (!isLoaded) return;
 
-    // Check if the user is currently inside the auth group segment
-    const inAuthGroup = segments[0] === "(auth)";
+    const inAuthGroup = firstSegment === "(auth)";
 
-    if (isSignedIn) {
-      if (inAuthGroup) {
-        console.log("🚀 Forcing navigation transition to Dashboard root...");
-        router.replace("/");
-      }
-    } else {
-      if (!inAuthGroup) {
-        console.log("🔒 Forcing navigation fallback to Sign-In screen...");
-        router.replace("/(auth)/sign-up");
-      }
+    if (isSignedIn && inAuthGroup) {
+      router.replace("/");
+    } else if (!isSignedIn && !inAuthGroup) {
+      router.replace("/(auth)/get-started");
     }
-  }, [isSignedIn, isLoaded, segments.join("/")]);
+  }, [isSignedIn, isLoaded, firstSegment, router]);
 
   if (!isLoaded) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#0284c7" />
+      <View className="flex-1 justify-center items-center bg-slate-50 px-6">
+        <View className="w-16 h-16 rounded-2xl bg-blue-600 items-center justify-center mb-4 shadow-md">
+          <Text className="text-white font-extrabold text-2xl">BIT</Text>
+        </View>
+        <ActivityIndicator size="large" color="#2563EB" />
+        <Text className="text-slate-500 text-sm font-medium mt-3">
+          Connecting to BIT Community...
+        </Text>
       </View>
     );
   }
 
-  // Renders either the (auth) stack or the (drawer) layout depending on where the user was routed
-  return <Slot />;
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Slot />
+    </>
+  );
 }
 
 export default function RootLayout() {
@@ -82,7 +82,9 @@ export default function RootLayout() {
       publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
       tokenCache={tokenCache}
     >
-      <InitialLayout />
+      <UserProfileProvider>
+        <InitialLayout />
+      </UserProfileProvider>
     </ClerkProvider>
   );
 }

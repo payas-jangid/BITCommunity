@@ -1,32 +1,24 @@
 import { Request, Response, NextFunction } from "express";
 import { getAuth } from "@clerk/express";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { User } from "@prisma/client";
+import { ensureUserSynced } from "../lib/userSync";
 
 export interface AuthenticatedRequest extends Request {
   auth?: ReturnType<typeof getAuth>;
-  user?: {
-    id: number;
-    name: string;
-    email: string;
-    ClerkId: string;
-    branch: string;
-    role: string;
-  };
+  user?: User;
 }
 
-// In verbatimModuleSyntax, you must explicitly declare functions as constants
-// or named exports so the compiler doesn't misinterpret them as CommonJS values.
-export const protectRoute = (
+export const requireAuth = (
   req: Request,
   res: Response,
   next: NextFunction,
 ): void => {
   const auth = getAuth(req);
 
-  if (!auth.userId) {
-    res.status(401).json({ error: "Unauthorized: Invalid or missing token." });
+  if (!auth || !auth.userId) {
+    res
+      .status(401)
+      .json({ error: "Unauthorized access: Token missing or invalid" });
     return;
   }
 
@@ -35,12 +27,13 @@ export const protectRoute = (
 };
 
 export const attachUserProfile = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const clerkUserId = req.auth?.userId;
+    const authReq = req as AuthenticatedRequest;
+    const clerkUserId = authReq.auth?.userId ?? getAuth(req).userId;
 
     if (!clerkUserId) {
       res.status(401).json({
@@ -49,23 +42,12 @@ export const attachUserProfile = async (
       return;
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { ClerkId: clerkUserId },
-    });
-
-    if (!dbUser) {
-      res.status(404).json({
-        error: "User identity verified, but campus database record is missing.",
-      });
-      return;
-    }
-
-    req.user = dbUser;
+    authReq.user = await ensureUserSynced(clerkUserId);
     next();
   } catch (error) {
     console.error("🔒 Auth Middleware Profile Sync Crash:", error);
     res.status(500).json({
-      error: "Internal server error resolving student token mapping.",
+      error: "Internal server error resolving student profile mapping.",
     });
   }
 };

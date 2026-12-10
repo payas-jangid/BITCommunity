@@ -1,47 +1,85 @@
-import ModernHeader from "@/components/modernHeader";
+import { Ionicons } from "@expo/vector-icons";
 import { Drawer } from "expo-router/drawer";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import CustomDrawerContent from "@/components/CustomDrawerContent";
+import ModernHeader from "@/components/modernHeader";
 
-export default function RootLayout() {
+export default function DrawerLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Drawer
+        drawerContent={(props) => <CustomDrawerContent {...props} />}
         screenOptions={{
           headerShown: true,
-          header:(props) => <ModernHeader {...props}/>,
-          drawerActiveTintColor: "#3b82f6",
-          drawerInactiveTintColor: "#64748b",
-          drawerStyle: {
-            backgroundColor: "black",
-            width: 260,
+          header: (props) => <ModernHeader {...props} />,
+          drawerActiveTintColor: "#FFFFFF",
+          drawerActiveBackgroundColor: "#2563EB",
+          drawerInactiveTintColor: "#94A3B8",
+          drawerItemStyle: {
+            borderRadius: 12,
+            marginVertical: 2,
+            paddingHorizontal: 4,
           },
-          headerStyle: {
-            backgroundColor: "gray",
-            borderBottomWidth: 1,
-            borderBottomColor: "#e2e8f0",
+          drawerLabelStyle: {
+            fontSize: 14,
+            fontWeight: "600",
+            marginLeft: -4,
+          },
+          drawerStyle: {
+            backgroundColor: "#020617",
+            width: 280,
           },
         }}
       >
         <Drawer.Screen
           name="index"
           options={{
-            drawerLabel: "Announcements",
-            title: "BIT Community",
+            drawerLabel: "Campus Feed",
+            title: "Campus Feed",
+            drawerIcon: ({ color, size }) => (
+              <Ionicons name="megaphone-outline" size={size} color={color} />
+            ),
           }}
         />
 
         <Drawer.Screen
           name="chatrooms/index"
           options={{
-            drawerLabel: "Campus Chats",
-            title: "Chat Rooms",
+            drawerLabel: "Chat Channels",
+            title: "Chat Channels",
+            drawerIcon: ({ color, size }) => (
+              <Ionicons name="chatbubbles-outline" size={size} color={color} />
+            ),
+          }}
+        />
+
+        <Drawer.Screen
+          name="chatbot"
+          options={{
+            drawerLabel: "BIT AI Assistant",
+            title: "BIT AI Assistant",
+            drawerIcon: ({ color, size }) => (
+              <Ionicons name="sparkles-outline" size={size} color={color} />
+            ),
+          }}
+        />
+
+        <Drawer.Screen
+          name="profile"
+          options={{
+            drawerLabel: "My Profile",
+            title: "My Profile",
+            drawerIcon: ({ color, size }) => (
+              <Ionicons name="person-outline" size={size} color={color} />
+            ),
           }}
         />
 
         <Drawer.Screen
           name="chatrooms/[roomId]"
           options={{
-            drawerItemStyle: { display: "none" }, // Hidden from sidebar list cleanly
+            drawerItemStyle: { display: "none" },
+            headerShown: false,
             title: "Chat Channel",
           }}
         />
