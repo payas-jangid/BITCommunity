@@ -23,7 +23,7 @@ export default function ChatRooms() {
   const { isLoaded, isSignedIn } = useAuth();
   const authApi = useAuthenticated();
   const router = useRouter();
-  const { colors } = useTheme();
+  const { isDark, colors } = useTheme();
 
   const [rooms, setRooms] = useState<ChatRoomSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,8 +122,11 @@ export default function ChatRooms() {
   };
 
   return (
-    <View style={{ backgroundColor: colors.bg }} className="flex-1">
-      <View className="px-4 pt-4 pb-2">
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View
+        style={{ backgroundColor: colors.bg }}
+        className="px-4 pt-4 pb-2"
+      >
         <View className="flex-row items-center justify-between mb-3">
           <View>
             <Text
@@ -221,6 +224,8 @@ export default function ChatRooms() {
       ) : (
         <FlatList
           data={filteredRooms}
+          extraData={isDark}
+          style={{ flex: 1, backgroundColor: colors.bg }}
           keyExtractor={(item) => String(item.id)}
           renderItem={({ item }) => (
             <ChatRoomCard
@@ -240,6 +245,8 @@ export default function ChatRooms() {
             paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: 100,
+            flexGrow: 1,
+            backgroundColor: colors.bg,
           }}
           ListEmptyComponent={
             <View

@@ -157,6 +157,7 @@ export default function ProfileScreen() {
       style={{ flex: 1, backgroundColor: colors.bg }}
     >
       <ScrollView
+        style={{ flex: 1, backgroundColor: colors.bg }}
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >

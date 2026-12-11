@@ -78,7 +78,7 @@ function InitialLayout() {
 
   return (
     <>
-      <StatusBar style={isDark ? "light" : "dark"} />
+      <StatusBar style={isDark ? "light" : "dark"} translucent />
       <Slot />
     </>
   );

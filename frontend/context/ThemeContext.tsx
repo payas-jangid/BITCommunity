@@ -1,9 +1,11 @@
 import * as SecureStore from "expo-secure-store";
+import * as SystemUI from "expo-system-ui";
 import React, {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import { Appearance, Platform } from "react-native";
@@ -121,9 +123,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       if (saved) {
         setThemeState(saved);
-        if (Platform.OS !== "web" && typeof Appearance.setColorScheme === "function") {
-          Appearance.setColorScheme(saved);
-        }
       }
     });
     return () => {
@@ -131,34 +130,35 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    const nextColors = theme === "dark" ? DARK_COLORS : LIGHT_COLORS;
+    if (Platform.OS !== "web") {
+      if (typeof Appearance.setColorScheme === "function") {
+        Appearance.setColorScheme(theme);
+      }
+      void SystemUI.setBackgroundColorAsync(nextColors.bg).catch(() => {});
+    }
+    void writeStoredTheme(theme);
+  }, [theme]);
+
   const setTheme = useCallback((next: AppTheme) => {
     setThemeState(next);
-    if (Platform.OS !== "web" && typeof Appearance.setColorScheme === "function") {
-      Appearance.setColorScheme(next);
-    }
-    void writeStoredTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: AppTheme = prev === "dark" ? "light" : "dark";
-      if (Platform.OS !== "web" && typeof Appearance.setColorScheme === "function") {
-        Appearance.setColorScheme(next);
-      }
-      void writeStoredTheme(next);
-      return next;
-    });
+    setThemeState((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
   const isDark = theme === "dark";
   const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
 
+  const value = useMemo(
+    () => ({ theme, isDark, colors, setTheme, toggleTheme }),
+    [theme, isDark, colors, setTheme, toggleTheme],
+  );
+
   return (
-    <ThemeContext.Provider
-      value={{ theme, isDark, colors, setTheme, toggleTheme }}
-    >
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 }
 

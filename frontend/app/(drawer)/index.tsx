@@ -414,8 +414,8 @@ export default function AnnouncementsScreen() {
   if (loading) {
     return (
       <View
-        style={{ backgroundColor: colors.bg }}
-        className="flex-1 justify-center items-center"
+        style={{ flex: 1, backgroundColor: colors.bg }}
+        className="justify-center items-center"
       >
         <ActivityIndicator size="large" color={colors.accent} />
         <Text
@@ -429,14 +429,18 @@ export default function AnnouncementsScreen() {
   }
 
   return (
-    <View style={{ backgroundColor: colors.bg }} className="flex-1">
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <FlatList
         data={filteredAnnouncements}
+        extraData={isDark}
+        style={{ flex: 1, backgroundColor: colors.bg }}
         keyExtractor={(item) => String(item.id)}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={{
           padding: 16,
           paddingBottom: 100,
+          flexGrow: 1,
+          backgroundColor: colors.bg,
         }}
         refreshControl={
           <RefreshControl

@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -201,33 +202,43 @@ export default function ChatRoomDetails() {
       {/* Custom Channel Header */}
       <View
         style={{
-          paddingTop: insets.top + 8,
+          paddingTop: insets.top + 6,
+          paddingBottom: 12,
+          paddingHorizontal: 16,
           backgroundColor: colors.surface,
           borderBottomColor: colors.border,
+          borderBottomWidth: StyleSheet.hairlineWidth,
         }}
-        className="border-b px-4 pb-3 flex-row items-center justify-between"
+        className="flex-row items-center justify-between"
       >
-        <View className="flex-row items-center gap-3 flex-1 pr-2">
+        <View className="flex-row items-center gap-2.5 flex-1 pr-2">
           <Pressable
             onPress={() => router.replace("/chatrooms")}
-            style={{ backgroundColor: colors.surfaceMuted }}
-            className="w-10 h-10 rounded-xl items-center justify-center active:opacity-75"
+            hitSlop={8}
+            className="w-9 h-9 rounded-full items-center justify-center active:opacity-60"
             accessibilityLabel="Back to channels"
           >
-            <Ionicons name="arrow-back" size={20} color={colors.text} />
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
           </Pressable>
 
           <View className="flex-1">
-            <Text
-              style={{ color: colors.text }}
-              className="text-base font-extrabold"
-              numberOfLines={1}
-            >
-              #{roomDetails ? roomDetails.name : "Loading..."}
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text
+                style={{ color: colors.text }}
+                className="text-[17px] font-extrabold tracking-tight"
+                numberOfLines={1}
+              >
+                #{roomDetails ? roomDetails.name : "Loading..."}
+              </Text>
+              <View
+                className={`w-2 h-2 rounded-full ${
+                  socketConnected ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+            </View>
             <Text
               style={{ color: colors.textMuted }}
-              className="text-xs"
+              className="text-[11px]"
               numberOfLines={1}
             >
               {roomDetails?.description || "BIT Mesra Campus Channel"}
@@ -235,71 +246,27 @@ export default function ChatRoomDetails() {
           </View>
         </View>
 
-        <View className="flex-row items-center gap-2">
-          <Pressable
-            onPress={toggleTheme}
-            style={{
-              backgroundColor: colors.surfaceMuted,
-              borderColor: colors.border,
-            }}
-            className="w-9 h-9 rounded-xl border items-center justify-center active:opacity-75"
-            accessibilityLabel="Toggle dark or light theme"
-          >
-            <Ionicons
-              name={isDark ? "sunny-outline" : "moon-outline"}
-              size={17}
-              color={isDark ? "#FBBF24" : colors.text}
-            />
-          </Pressable>
-
-          <View
-            style={{
-              backgroundColor: socketConnected
-                ? isDark
-                  ? "rgba(16, 185, 129, 0.16)"
-                  : "#ECFDF5"
-                : isDark
-                  ? "rgba(245, 158, 11, 0.16)"
-                  : "#FFFBEB",
-              borderColor: socketConnected
-                ? isDark
-                  ? "rgba(16, 185, 129, 0.35)"
-                  : "#A7F3D0"
-                : isDark
-                  ? "rgba(245, 158, 11, 0.35)"
-                  : "#FDE68A",
-            }}
-            className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border"
-          >
-            <View
-              className={`w-2 h-2 rounded-full ${
-                socketConnected ? "bg-emerald-500" : "bg-amber-500"
-              }`}
-            />
-            <Text
-              style={{
-                color: socketConnected
-                  ? isDark
-                    ? "#6EE7B7"
-                    : "#047857"
-                  : isDark
-                    ? "#FCD34D"
-                    : "#B45309",
-              }}
-              className="text-[11px] font-bold"
-            >
-              {socketConnected ? "Live" : "Syncing"}
-            </Text>
-          </View>
-        </View>
+        <Pressable
+          onPress={toggleTheme}
+          hitSlop={6}
+          style={{ backgroundColor: colors.surfaceMuted }}
+          className="w-9 h-9 rounded-full items-center justify-center active:opacity-70"
+          accessibilityLabel="Toggle dark or light theme"
+        >
+          <Ionicons
+            name={isDark ? "sunny-outline" : "moon-outline"}
+            size={18}
+            color={isDark ? "#FBBF24" : colors.textSecondary}
+          />
+        </Pressable>
       </View>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor: colors.bg }}
         keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
       >
-        <View className="flex-1">
+        <View style={{ flex: 1, backgroundColor: colors.bg }}>
           {loading ? (
             <View className="flex-1 justify-center items-center">
               <ActivityIndicator size="large" color={colors.accent} />
@@ -330,6 +297,8 @@ export default function ChatRoomDetails() {
             <FlatList
               ref={flatListRef}
               data={messages}
+              extraData={isDark}
+              style={{ flex: 1, backgroundColor: colors.bg }}
               keyExtractor={(item) => String(item.id)}
               renderItem={({ item }) => {
                 const isMe =
@@ -347,6 +316,8 @@ export default function ChatRoomDetails() {
                 paddingHorizontal: 14,
                 paddingTop: 14,
                 paddingBottom: 16,
+                flexGrow: 1,
+                backgroundColor: colors.bg,
               }}
               onContentSizeChange={() => {
                 if (messages.length > 0) {

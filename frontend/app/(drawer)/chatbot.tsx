@@ -128,10 +128,10 @@ export default function ChatbotScreen() {
   return (
     <View
       style={{
+        flex: 1,
         backgroundColor: colors.bg,
         paddingBottom: Math.max(insets.bottom, 4),
       }}
-      className="flex-1"
     >
       {/* Assistant Sub-header */}
       <View
@@ -223,6 +223,11 @@ export default function ChatbotScreen() {
         onSend={(newMsgs) => sendPrompt(newMsgs)}
         colorScheme={theme}
         messagesContainerStyle={{ backgroundColor: colors.bg }}
+        listProps={{
+          style: { flex: 1, backgroundColor: colors.bg },
+          extraData: isDark,
+        }}
+        typingIndicatorStyle={{ backgroundColor: colors.surface }}
         user={{
           _id: user?.id || "student",
           name: profile?.name || user?.fullName || "Me",
@@ -236,7 +241,15 @@ export default function ChatbotScreen() {
         textInputProps={{
           placeholder: "Ask BIT AI anything...",
           placeholderTextColor: colors.placeholder,
-          style: { color: colors.text },
+          style: {
+            color: colors.text,
+            backgroundColor: colors.inputBg,
+            borderRadius: 18,
+            paddingHorizontal: 14,
+            paddingTop: 8,
+            paddingBottom: 8,
+            marginRight: 8,
+          },
         }}
         renderBubble={(props) => (
           <Bubble
