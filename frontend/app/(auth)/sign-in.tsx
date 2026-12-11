@@ -1,13 +1,19 @@
 import { useSignIn } from "@clerk/expo";
-import { useRouter, type Href } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  ActivityIndicator,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SignInScreen() {
   const { signIn, fetchStatus, errors } = useSignIn();
@@ -15,94 +21,180 @@ export default function SignInScreen() {
 
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
-
-  const onSignInPress = async () => {
-    console.log("🔑 KEY:", process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY);
-    if (!emailAddress || !password) return;
-    try {
-      const result = await signIn.password({ emailAddress, password });
-      if (result.error) {
-        console.error(
-          "❌ Clerk Authentication Field Error:",
-          JSON.stringify(result.error, null, 2),
-        );
-        return;
-      }
-
-      // 2. AWAIT the finalization step so the token completely locks into SecureStore
-      if (signIn.status === "complete") {
-        console.log("🔄 Finalizing Clerk session active state...");
-
-        await signIn.finalize();
-        router.replace("/");
-
-        console.log("✅ Session fully finalized in storage!");
-      } else {
-        console.warn("⚠️ Sign-in did not complete immediately:", signIn.status);
-      }
-    } catch (err) {
-      console.error("❌ Sign-in execution loop crashed:", err);
-    }
-  };
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const isLoading = fetchStatus === "fetching";
 
+  const onSignInPress = async () => {
+    setFormError(null);
+    const trimmedEmail = emailAddress.trim();
+    if (!trimmedEmail || !password) {
+      setFormError("Please enter both your email and password.");
+      return;
+    }
+
+    try {
+      const result = await signIn.password({
+        emailAddress: trimmedEmail,
+        password,
+      });
+
+      if (result.error) {
+        const message =
+          (result.error as { longMessage?: string; message?: string })
+            ?.longMessage ||
+          (result.error as { message?: string })?.message ||
+          "Invalid credentials. Please check your email and password.";
+        setFormError(message);
+        return;
+      }
+
+      if (signIn.status === "complete") {
+        await signIn.finalize();
+        router.replace("/");
+      } else {
+        setFormError(
+          `Sign-in requires an additional verification step (${signIn.status}).`,
+        );
+      }
+    } catch (err) {
+      console.error("❌ Sign-in failed:", err);
+      setFormError("Something went wrong signing in. Please try again.");
+    }
+  };
+
   return (
-    <View className="flex-1 justify-center p-6 bg-white">
-      <Text className="text-3xl font-bold mb-8 text-center text-slate-900 tracking-wide">
-        BIT Community
-      </Text>
-
-      {/* Email Field Wrapper */}
-      <View className="mb-4">
-        <TextInput
-          autoCapitalize="none"
-          keyboardType="email-address"
-          value={emailAddress}
-          placeholder="Campus Email"
-          placeholderTextColor="#64748b"
-          onChangeText={setEmailAddress}
-          editable={!isLoading}
-          className="h-13 border border-slate-200 rounded-xl px-4 text-black bg-slate-50 text-base focus:border-sky-500"
-        />
-        {errors?.fields?.identifier ? (
-          <Text className="text-red-600 text-sm mt-1 pl-1">
-            {errors.fields.identifier.message}
-          </Text>
-        ) : null}
-      </View>
-
-      {/* Password Field Wrapper */}
-      <View className="mb-5">
-        <TextInput
-          value={password}
-          placeholder="Password"
-          placeholderTextColor="#64748b"
-          secureTextEntry
-          onChangeText={setPassword}
-          editable={!isLoading}
-          className="h-13 border border-slate-200 rounded-xl px-4 text-black bg-slate-50 text-base focus:border-sky-500"
-        />
-        {errors?.fields?.password ? (
-          <Text className="text-red-600 text-sm mt-1 pl-1">
-            {errors.fields.password.message}
-          </Text>
-        ) : null}
-      </View>
-
-      <TouchableOpacity
-        onPress={onSignInPress}
-        disabled={isLoading}
-        className={`h-13 rounded-xl justify-center items-center mt-3 shadow-md active:opacity-90 ${
-          isLoading ? "bg-sky-200 shadow-none" : "bg-sky-600"
-        }`}
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#F8FAFC" }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={{ flex: 1 }}
       >
-        {isLoading ? (
-          <ActivityIndicator color="#ffffff" />
-        ) : (
-          <Text className="text-white text-base font-bold">Sign In</Text>
-        )}
-      </TouchableOpacity>
-    </View>
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingHorizontal: 24,
+            paddingVertical: 24,
+          }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View>
+            <Pressable
+              onPress={() => router.replace("/(auth)/get-started")}
+              className="w-10 h-10 rounded-xl bg-white border border-slate-200 items-center justify-center mb-8 active:bg-slate-100"
+            >
+              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+            </Pressable>
+
+            <View className="w-12 h-12 rounded-2xl bg-blue-600 items-center justify-center mb-4">
+              <Text className="text-white font-extrabold text-lg">BIT</Text>
+            </View>
+
+            <Text className="text-3xl font-extrabold text-slate-900 tracking-tight">
+              Welcome back
+            </Text>
+            <Text className="text-slate-500 text-sm mt-1.5 mb-7">
+              Sign in to access BIT Mesra announcements, channels, and BIT AI.
+            </Text>
+
+            {formError ? (
+              <View className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 mb-4 flex-row items-center gap-2.5">
+                <Ionicons name="alert-circle" size={18} color="#E11D48" />
+                <Text className="text-rose-700 text-xs font-medium flex-1">
+                  {formError}
+                </Text>
+              </View>
+            ) : null}
+
+            <View className="mb-4">
+              <Text className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+                Campus Email
+              </Text>
+              <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-4 h-14">
+                <Ionicons name="mail-outline" size={18} color="#64748B" />
+                <TextInput
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  value={emailAddress}
+                  placeholder="btech10001.24@bitmesra.ac.in"
+                  placeholderTextColor="#94A3B8"
+                  onChangeText={setEmailAddress}
+                  editable={!isLoading}
+                  className="flex-1 ml-3 text-slate-900 text-base"
+                />
+              </View>
+              {errors?.fields?.identifier ? (
+                <Text className="text-rose-600 text-xs mt-1.5 ml-1">
+                  {errors.fields.identifier.message}
+                </Text>
+              ) : null}
+            </View>
+
+            <View className="mb-6">
+              <Text className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+                Password
+              </Text>
+              <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-4 h-14">
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={18}
+                  color="#64748B"
+                />
+                <TextInput
+                  value={password}
+                  placeholder="Enter your password"
+                  placeholderTextColor="#94A3B8"
+                  secureTextEntry={!showPassword}
+                  onChangeText={setPassword}
+                  editable={!isLoading}
+                  className="flex-1 ml-3 text-slate-900 text-base"
+                />
+                <Pressable
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  className="p-1"
+                >
+                  <Ionicons
+                    name={showPassword ? "eye-off-outline" : "eye-outline"}
+                    size={20}
+                    color="#64748B"
+                  />
+                </Pressable>
+              </View>
+              {errors?.fields?.password ? (
+                <Text className="text-rose-600 text-xs mt-1.5 ml-1">
+                  {errors.fields.password.message}
+                </Text>
+              ) : null}
+            </View>
+
+            <TouchableOpacity
+              onPress={onSignInPress}
+              disabled={isLoading}
+              className={`h-14 rounded-2xl justify-center items-center shadow-sm active:opacity-90 ${
+                isLoading ? "bg-blue-300" : "bg-blue-600"
+              }`}
+            >
+              {isLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text className="text-white text-base font-bold">Sign In</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          <View className="flex-row justify-center items-center gap-1.5 py-4 mt-6">
+            <Text className="text-slate-500 text-sm">
+              New to BIT Community?
+            </Text>
+            <Pressable onPress={() => router.replace("/(auth)/sign-up")}>
+              <Text className="text-blue-600 font-bold text-sm">
+                Create Account
+              </Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
