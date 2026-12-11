@@ -17,11 +17,13 @@ import {
 import { io } from "socket.io-client";
 import ChatRoomCard, { ChatRoomSummary } from "@/components/ChatRoomCard";
 import { SOCKET_URL, useAuthenticated } from "@/config/api";
+import { useTheme } from "@/context/ThemeContext";
 
 export default function ChatRooms() {
   const { isLoaded, isSignedIn } = useAuth();
   const authApi = useAuthenticated();
   const router = useRouter();
+  const { colors } = useTheme();
 
   const [rooms, setRooms] = useState<ChatRoomSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -120,36 +122,62 @@ export default function ChatRooms() {
   };
 
   return (
-    <View className="flex-1 bg-slate-50">
+    <View style={{ backgroundColor: colors.bg }} className="flex-1">
       <View className="px-4 pt-4 pb-2">
         <View className="flex-row items-center justify-between mb-3">
           <View>
-            <Text className="text-xl font-extrabold text-slate-900">
+            <Text
+              style={{ color: colors.text }}
+              className="text-xl font-extrabold"
+            >
               Campus Chat Channels
             </Text>
-            <Text className="text-slate-400 text-xs mt-0.5">
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs mt-0.5"
+            >
               Connect in real time by batch, branch, or interest
             </Text>
           </View>
-          <View className="bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
-            <Text className="text-blue-700 font-bold text-xs">
+          <View
+            style={{
+              backgroundColor: colors.accentSoft,
+              borderColor: colors.accentBorder,
+            }}
+            className="border px-2.5 py-1 rounded-full"
+          >
+            <Text
+              style={{ color: colors.accentText }}
+              className="font-bold text-xs"
+            >
               {rooms.length} rooms
             </Text>
           </View>
         </View>
 
-        <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-3.5 h-12">
-          <Ionicons name="search-outline" size={18} color="#94A3B8" />
+        <View
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+          className="flex-row items-center border rounded-2xl px-3.5 h-12"
+        >
+          <Ionicons name="search-outline" size={18} color={colors.textMuted} />
           <TextInput
             placeholder="Search channels (e.g. k24, cse, hackathons)..."
-            placeholderTextColor="#94A3B8"
-            className="flex-1 ml-2.5 text-slate-800 text-sm"
+            placeholderTextColor={colors.placeholder}
+            style={{ color: colors.text }}
+            className="flex-1 ml-2.5 text-sm"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery ? (
             <Pressable onPress={() => setSearchQuery("")} className="p-1">
-              <Ionicons name="close-circle" size={18} color="#94A3B8" />
+              <Ionicons
+                name="close-circle"
+                size={18}
+                color={colors.textMuted}
+              />
             </Pressable>
           ) : null}
         </View>
@@ -157,18 +185,27 @@ export default function ChatRooms() {
 
       {loading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#2563EB" />
-          <Text className="text-slate-400 text-xs font-medium mt-3">
+          <ActivityIndicator size="large" color={colors.accent} />
+          <Text
+            style={{ color: colors.textMuted }}
+            className="text-xs font-medium mt-3"
+          >
             Loading campus channels...
           </Text>
         </View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
           <Ionicons name="cloud-offline-outline" size={36} color="#E11D48" />
-          <Text className="text-slate-900 font-bold text-base mt-3">
+          <Text
+            style={{ color: colors.text }}
+            className="font-bold text-base mt-3"
+          >
             Server Unreachable
           </Text>
-          <Text className="text-slate-500 text-xs text-center mt-1 mb-4">
+          <Text
+            style={{ color: colors.textSecondary }}
+            className="text-xs text-center mt-1 mb-4"
+          >
             Make sure the backend server is running and reachable.
           </Text>
           <Pressable
@@ -195,7 +232,8 @@ export default function ChatRooms() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={["#2563EB"]}
+              colors={[colors.accent]}
+              tintColor={colors.accent}
             />
           }
           contentContainerStyle={{
@@ -204,12 +242,28 @@ export default function ChatRooms() {
             paddingBottom: 100,
           }}
           ListEmptyComponent={
-            <View className="bg-white border border-slate-200 rounded-2xl p-8 items-center mt-4">
-              <Ionicons name="chatbubbles-outline" size={34} color="#94A3B8" />
-              <Text className="text-slate-800 font-bold text-base mt-3">
+            <View
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
+              className="border rounded-2xl p-8 items-center mt-4"
+            >
+              <Ionicons
+                name="chatbubbles-outline"
+                size={34}
+                color={colors.textMuted}
+              />
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-base mt-3"
+              >
                 No channels match
               </Text>
-              <Text className="text-slate-400 text-xs text-center mt-1">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-xs text-center mt-1"
+              >
                 {searchQuery
                   ? "Try a different keyword or create this channel yourself!"
                   : "Create the first campus channel to start chatting."}
@@ -237,24 +291,38 @@ export default function ChatRooms() {
         onRequestClose={() => setModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          className="flex-1 justify-end bg-black/45"
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          className="flex-1 justify-end bg-black/55"
         >
-          <View className="bg-white rounded-t-3xl p-6">
+          <View
+            style={{ backgroundColor: colors.surface }}
+            className="rounded-t-3xl p-6"
+          >
             <View className="flex-row justify-between items-center mb-5">
               <View>
-                <Text className="text-xl font-extrabold text-slate-900">
+                <Text
+                  style={{ color: colors.text }}
+                  className="text-xl font-extrabold"
+                >
                   Create New Channel
                 </Text>
-                <Text className="text-slate-400 text-xs mt-0.5">
+                <Text
+                  style={{ color: colors.textMuted }}
+                  className="text-xs mt-0.5"
+                >
                   Open a discussion room for your batch, club, or topic
                 </Text>
               </View>
               <Pressable
                 onPress={() => setModalVisible(false)}
-                className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
+                style={{ backgroundColor: colors.surfaceMuted }}
+                className="w-9 h-9 rounded-full items-center justify-center"
               >
-                <Ionicons name="close" size={20} color="#475569" />
+                <Ionicons
+                  name="close"
+                  size={20}
+                  color={colors.textSecondary}
+                />
               </Pressable>
             </View>
 
@@ -267,25 +335,41 @@ export default function ChatRooms() {
               </View>
             ) : null}
 
-            <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs font-bold uppercase tracking-wider mb-1.5"
+            >
               Channel Name
             </Text>
             <TextInput
-              className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl mb-4 text-slate-900 text-sm"
+              style={{
+                backgroundColor: colors.inputBg,
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+              className="border p-3.5 rounded-xl mb-4 text-sm"
               placeholder="e.g., coding-club or k25-hostel"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.placeholder}
               value={newRoomName}
               onChangeText={setNewRoomName}
               autoCapitalize="none"
             />
 
-            <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs font-bold uppercase tracking-wider mb-1.5"
+            >
               Description
             </Text>
             <TextInput
-              className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl mb-6 text-slate-900 text-sm min-h-[84px]"
+              style={{
+                backgroundColor: colors.inputBg,
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+              className="border p-3.5 rounded-xl mb-6 text-sm min-h-[84px]"
               placeholder="What are BIT students discussing here?"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.placeholder}
               value={newRoomDesc}
               onChangeText={setNewRoomDesc}
               multiline
@@ -293,18 +377,24 @@ export default function ChatRooms() {
             />
 
             <Pressable
-              className={`w-full py-3.5 rounded-2xl items-center justify-center mb-2 ${
-                newRoomName.trim()
-                  ? "bg-blue-600 active:bg-blue-700"
-                  : "bg-slate-300"
-              }`}
+              style={{
+                backgroundColor: newRoomName.trim()
+                  ? colors.accent
+                  : colors.surfaceMuted,
+              }}
+              className="w-full py-3.5 rounded-2xl items-center justify-center mb-2"
               onPress={handleCreateRoom}
               disabled={!newRoomName.trim() || creating}
             >
               {creating ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text className="text-white font-bold text-sm">
+                <Text
+                  style={{
+                    color: newRoomName.trim() ? "#FFFFFF" : colors.textMuted,
+                  }}
+                  className="font-bold text-sm"
+                >
                   Create Channel
                 </Text>
               )}

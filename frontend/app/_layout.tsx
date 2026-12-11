@@ -5,6 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
+import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { UserProfileProvider } from "@/context/UserProfileContext";
 
 const tokenCache =
@@ -38,6 +39,7 @@ const tokenCache =
 
 function InitialLayout() {
   const { isLoaded, isSignedIn } = useAuth();
+  const { isDark, colors } = useTheme();
   const segments = useSegments();
   const router = useRouter();
   const firstSegment = segments[0];
@@ -56,12 +58,18 @@ function InitialLayout() {
 
   if (!isLoaded) {
     return (
-      <View className="flex-1 justify-center items-center bg-slate-50 px-6">
+      <View
+        style={{ backgroundColor: colors.bg }}
+        className="flex-1 justify-center items-center px-6"
+      >
         <View className="w-16 h-16 rounded-2xl bg-blue-600 items-center justify-center mb-4 shadow-md">
           <Text className="text-white font-extrabold text-2xl">BIT</Text>
         </View>
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text className="text-slate-500 text-sm font-medium mt-3">
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text
+          style={{ color: colors.textSecondary }}
+          className="text-sm font-medium mt-3"
+        >
           Connecting to BIT Community...
         </Text>
       </View>
@@ -70,7 +78,7 @@ function InitialLayout() {
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? "light" : "dark"} />
       <Slot />
     </>
   );
@@ -78,13 +86,15 @@ function InitialLayout() {
 
 export default function RootLayout() {
   return (
-    <ClerkProvider
-      publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
-      tokenCache={tokenCache}
-    >
-      <UserProfileProvider>
-        <InitialLayout />
-      </UserProfileProvider>
-    </ClerkProvider>
+    <ThemeProvider>
+      <ClerkProvider
+        publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
+        tokenCache={tokenCache}
+      >
+        <UserProfileProvider>
+          <InitialLayout />
+        </UserProfileProvider>
+      </ClerkProvider>
+    </ThemeProvider>
   );
 }

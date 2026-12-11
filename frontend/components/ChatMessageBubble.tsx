@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { Image, Modal, Pressable, Text, View } from "react-native";
+import { useTheme } from "@/context/ThemeContext";
 
 export interface ChatBubbleMessage {
   id: number;
@@ -29,6 +30,7 @@ export default function ChatMessageBubble({
   onLongPress,
 }: ChatMessageBubbleProps) {
   const [previewOpen, setPreviewOpen] = useState(false);
+  const { isDark, colors } = useTheme();
 
   const senderName = message.sender?.name || "Student";
   const senderBranch =
@@ -55,7 +57,10 @@ export default function ChatMessageBubble({
             className="w-8 h-8 rounded-full bg-slate-200 mr-2 mb-0.5"
           />
         ) : (
-          <View className="w-8 h-8 rounded-full bg-slate-800 items-center justify-center mr-2 mb-0.5">
+          <View
+            style={{ backgroundColor: isDark ? "#334155" : "#0F172A" }}
+            className="w-8 h-8 rounded-full items-center justify-center mr-2 mb-0.5"
+          >
             <Text className="text-white text-xs font-bold">{senderInitial}</Text>
           </View>
         )
@@ -64,31 +69,38 @@ export default function ChatMessageBubble({
       <Pressable
         onLongPress={onLongPress}
         delayLongPress={350}
-        className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl ${
+        style={
           isMe
-            ? "bg-blue-600 rounded-br-sm"
-            : "bg-white border border-slate-200 rounded-bl-sm shadow-sm"
+            ? { backgroundColor: "#2563EB" }
+            : {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }
+        }
+        className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl ${
+          isMe ? "rounded-br-sm" : "border rounded-bl-sm shadow-sm"
         }`}
       >
         <View className="flex-row items-center justify-between gap-2 mb-1">
           <View className="flex-row items-center gap-1.5 flex-shrink">
             <Text
-              className={`text-[11px] font-bold ${
-                isMe ? "text-blue-100" : "text-slate-800"
-              }`}
+              style={{ color: isMe ? "#DBEAFE" : colors.text }}
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               {isMe ? "You" : senderName}
             </Text>
             <View
-              className={`px-1.5 py-0.5 rounded ${
-                isMe ? "bg-blue-700" : "bg-blue-50"
-              }`}
+              style={{
+                backgroundColor: isMe ? "#1D4ED8" : colors.accentSoft,
+              }}
+              className="px-1.5 py-0.5 rounded"
             >
               <Text
-                className={`text-[9px] font-bold ${
-                  isMe ? "text-blue-100" : "text-blue-700"
-                }`}
+                style={{
+                  color: isMe ? "#DBEAFE" : colors.accentText,
+                }}
+                className="text-[9px] font-bold"
               >
                 {senderBranch}
               </Text>
@@ -108,18 +120,16 @@ export default function ChatMessageBubble({
 
         {message.content ? (
           <Text
-            className={`text-[15px] leading-[21px] ${
-              isMe ? "text-white" : "text-slate-800"
-            }`}
+            style={{ color: isMe ? "#FFFFFF" : colors.text }}
+            className="text-[15px] leading-[21px]"
           >
             {message.content}
           </Text>
         ) : null}
 
         <Text
-          className={`text-[10px] mt-1 text-right ${
-            isMe ? "text-blue-200" : "text-slate-400"
-          }`}
+          style={{ color: isMe ? "#BFDBFE" : colors.textMuted }}
+          className="text-[10px] mt-1 text-right"
         >
           {timeLabel}
         </Text>

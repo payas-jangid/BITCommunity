@@ -11,6 +11,7 @@ import {
 } from "react-native-gifted-chat";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthenticated } from "@/config/api";
+import { useTheme } from "@/context/ThemeContext";
 import { useUserProfile } from "@/context/UserProfileContext";
 
 const AI_USER = {
@@ -40,6 +41,7 @@ export default function ChatbotScreen() {
   const authApi = useAuthenticated();
   const { user } = useUser();
   const { profile } = useUserProfile();
+  const { theme, isDark, colors } = useTheme();
   const insets = useSafeAreaInsets();
   const messagesRef = useRef<IMessage[]>(messages);
   messagesRef.current = messages;
@@ -125,20 +127,38 @@ export default function ChatbotScreen() {
 
   return (
     <View
-      className="flex-1 bg-slate-50"
-      style={{ paddingBottom: Math.max(insets.bottom, 4) }}
+      style={{
+        backgroundColor: colors.bg,
+        paddingBottom: Math.max(insets.bottom, 4),
+      }}
+      className="flex-1"
     >
       {/* Assistant Sub-header */}
-      <View className="bg-white border-b border-slate-200 px-4 py-2.5 flex-row items-center justify-between">
+      <View
+        style={{
+          backgroundColor: colors.surface,
+          borderBottomColor: colors.border,
+        }}
+        className="border-b px-4 py-2.5 flex-row items-center justify-between"
+      >
         <View className="flex-row items-center gap-2.5">
-          <View className="w-8 h-8 rounded-xl bg-violet-100 items-center justify-center">
-            <Ionicons name="sparkles" size={16} color="#7C3AED" />
+          <View
+            style={{
+              backgroundColor: isDark ? "rgba(124, 58, 237, 0.2)" : "#F5F3FF",
+            }}
+            className="w-8 h-8 rounded-xl items-center justify-center"
+          >
+            <Ionicons
+              name="sparkles"
+              size={16}
+              color={isDark ? "#A78BFA" : "#7C3AED"}
+            />
           </View>
           <View>
-            <Text className="text-slate-900 font-bold text-sm">
+            <Text style={{ color: colors.text }} className="font-bold text-sm">
               BIT AI • Campus Assistant
             </Text>
-            <Text className="text-slate-400 text-[11px]">
+            <Text style={{ color: colors.textMuted }} className="text-[11px]">
               Context-aware coding & study help
             </Text>
           </View>
@@ -146,16 +166,29 @@ export default function ChatbotScreen() {
 
         <Pressable
           onPress={resetChat}
-          className="flex-row items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 active:bg-slate-200"
+          style={{ backgroundColor: colors.surfaceMuted }}
+          className="flex-row items-center gap-1 px-3 py-1.5 rounded-xl active:opacity-75"
         >
-          <Ionicons name="refresh-outline" size={14} color="#475569" />
-          <Text className="text-slate-600 font-semibold text-xs">New Chat</Text>
+          <Ionicons
+            name="refresh-outline"
+            size={14}
+            color={colors.textSecondary}
+          />
+          <Text
+            style={{ color: colors.textSecondary }}
+            className="font-semibold text-xs"
+          >
+            New Chat
+          </Text>
         </Pressable>
       </View>
 
       {showStarters ? (
         <View className="px-4 pt-3 pb-1">
-          <Text className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+          <Text
+            style={{ color: colors.textMuted }}
+            className="text-[11px] font-bold uppercase tracking-wider mb-2"
+          >
             Try asking
           </Text>
           <ScrollView
@@ -167,9 +200,16 @@ export default function ChatbotScreen() {
               <Pressable
                 key={prompt}
                 onPress={() => handleStarterPrompt(prompt)}
-                className="bg-white border border-violet-200 px-3.5 py-2 rounded-2xl active:bg-violet-50"
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "#DDD6FE",
+                }}
+                className="border px-3.5 py-2 rounded-2xl active:opacity-80"
               >
-                <Text className="text-violet-700 font-semibold text-xs">
+                <Text
+                  style={{ color: isDark ? "#C4B5FD" : "#6D28D9" }}
+                  className="font-semibold text-xs"
+                >
                   {prompt}
                 </Text>
               </Pressable>
@@ -181,7 +221,8 @@ export default function ChatbotScreen() {
       <GiftedChat
         messages={messages}
         onSend={(newMsgs) => sendPrompt(newMsgs)}
-        colorScheme="light"
+        colorScheme={theme}
+        messagesContainerStyle={{ backgroundColor: colors.bg }}
         user={{
           _id: user?.id || "student",
           name: profile?.name || user?.fullName || "Me",
@@ -190,11 +231,12 @@ export default function ChatbotScreen() {
         isTyping={isTyping}
         timeTextStyle={{
           right: { color: "#BFDBFE" },
-          left: { color: "#94A3B8" },
+          left: { color: colors.textMuted },
         }}
         textInputProps={{
           placeholder: "Ask BIT AI anything...",
-          placeholderTextColor: "#94A3B8",
+          placeholderTextColor: colors.placeholder,
+          style: { color: colors.text },
         }}
         renderBubble={(props) => (
           <Bubble
@@ -207,9 +249,9 @@ export default function ChatbotScreen() {
                 paddingVertical: 2,
               },
               left: {
-                backgroundColor: "#FFFFFF",
+                backgroundColor: colors.surface,
                 borderWidth: 1,
-                borderColor: "#E2E8F0",
+                borderColor: colors.border,
                 borderRadius: 18,
                 paddingHorizontal: 4,
                 paddingVertical: 2,
@@ -217,7 +259,7 @@ export default function ChatbotScreen() {
             }}
             textStyle={{
               right: { color: "#FFFFFF", fontSize: 15, lineHeight: 21 },
-              left: { color: "#0F172A", fontSize: 15, lineHeight: 21 },
+              left: { color: colors.text, fontSize: 15, lineHeight: 21 },
             }}
           />
         )}
@@ -225,8 +267,8 @@ export default function ChatbotScreen() {
           <InputToolbar
             {...props}
             containerStyle={{
-              backgroundColor: "#FFFFFF",
-              borderTopColor: "#E2E8F0",
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
               borderTopWidth: 1,
               paddingHorizontal: 8,
               paddingVertical: 6,

@@ -4,6 +4,7 @@ import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { useRouter } from "expo-router";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "@/context/ThemeContext";
 import { useUserProfile } from "@/context/UserProfileContext";
 
 function getTimeGreeting(): string {
@@ -16,6 +17,7 @@ function getTimeGreeting(): string {
 const ModernHeader = ({ navigation, options, route }: DrawerHeaderProps) => {
   const { user } = useUser();
   const { profile, announcementCount } = useUserProfile();
+  const { isDark, colors, toggleTheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -36,16 +38,21 @@ const ModernHeader = ({ navigation, options, route }: DrawerHeaderProps) => {
 
   return (
     <View
-      style={{ paddingTop: insets.top + 8 }}
-      className="flex-row justify-between items-center px-4 pb-3.5 bg-white border-b border-slate-200"
+      style={{
+        paddingTop: insets.top + 8,
+        backgroundColor: colors.surface,
+        borderBottomColor: colors.border,
+      }}
+      className="flex-row justify-between items-center px-4 pb-3.5 border-b"
     >
       <View className="flex-row items-center gap-3 flex-1 pr-2">
         <TouchableOpacity
           onPress={() => navigation.toggleDrawer()}
-          className="h-10 w-10 rounded-xl bg-slate-100 items-center justify-center active:bg-slate-200"
+          style={{ backgroundColor: colors.surfaceMuted }}
+          className="h-10 w-10 rounded-xl items-center justify-center active:opacity-75"
           accessibilityLabel="Open navigation menu"
         >
-          <Ionicons name="menu" size={22} color="#0F172A" />
+          <Ionicons name="menu" size={22} color={colors.text} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -55,7 +62,8 @@ const ModernHeader = ({ navigation, options, route }: DrawerHeaderProps) => {
           {avatarUrl ? (
             <Image
               source={{ uri: avatarUrl }}
-              className="h-10 w-10 rounded-full bg-slate-200 border border-slate-200"
+              style={{ borderColor: colors.border }}
+              className="h-10 w-10 rounded-full bg-slate-200 border"
             />
           ) : (
             <View className="h-10 w-10 rounded-full bg-blue-600 justify-center items-center">
@@ -66,21 +74,32 @@ const ModernHeader = ({ navigation, options, route }: DrawerHeaderProps) => {
           <View className="flex-1">
             <View className="flex-row items-center gap-1.5">
               <Text
-                className="text-slate-400 text-[11px] font-semibold uppercase tracking-wider"
+                style={{ color: colors.textMuted }}
+                className="text-[11px] font-semibold uppercase tracking-wider"
                 numberOfLines={1}
               >
                 {isAnnouncementsRoute ? getTimeGreeting() : screenTitle}
               </Text>
               {branch ? (
-                <View className="bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded-md">
-                  <Text className="text-blue-700 text-[10px] font-bold">
+                <View
+                  style={{
+                    backgroundColor: colors.accentSoft,
+                    borderColor: colors.accentBorder,
+                  }}
+                  className="border px-1.5 py-0.5 rounded-md"
+                >
+                  <Text
+                    style={{ color: colors.accentText }}
+                    className="text-[10px] font-bold"
+                  >
                     {branch}
                   </Text>
                 </View>
               ) : null}
             </View>
             <Text
-              className="text-slate-900 font-bold text-base"
+              style={{ color: colors.text }}
+              className="font-bold text-base"
               numberOfLines={1}
             >
               {displayName}
@@ -91,21 +110,56 @@ const ModernHeader = ({ navigation, options, route }: DrawerHeaderProps) => {
 
       <View className="flex-row items-center gap-2">
         <TouchableOpacity
+          onPress={toggleTheme}
+          style={{
+            backgroundColor: colors.surfaceMuted,
+            borderColor: colors.border,
+          }}
+          className="h-10 w-10 rounded-xl justify-center items-center border active:opacity-75"
+          accessibilityLabel="Toggle dark or light theme"
+        >
+          <Ionicons
+            name={isDark ? "sunny-outline" : "moon-outline"}
+            size={19}
+            color={isDark ? "#FBBF24" : colors.text}
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
           onPress={() => router.push("/chatbot")}
-          className="h-10 w-10 bg-violet-50 rounded-xl justify-center items-center border border-violet-200 active:bg-violet-100"
+          style={{
+            backgroundColor: isDark ? "rgba(124, 58, 237, 0.16)" : "#F5F3FF",
+            borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "#DDD6FE",
+          }}
+          className="h-10 w-10 rounded-xl justify-center items-center border active:opacity-75"
           accessibilityLabel="Open BIT AI Assistant"
         >
-          <Ionicons name="sparkles" size={18} color="#7C3AED" />
+          <Ionicons
+            name="sparkles"
+            size={18}
+            color={isDark ? "#A78BFA" : "#7C3AED"}
+          />
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => router.push("/")}
-          className="h-10 w-10 bg-slate-50 rounded-xl justify-center items-center border border-slate-200 active:bg-slate-100"
+          style={{
+            backgroundColor: colors.surfaceMuted,
+            borderColor: colors.border,
+          }}
+          className="h-10 w-10 rounded-xl justify-center items-center border active:opacity-75"
           accessibilityLabel="Campus Announcements"
         >
-          <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+          <Ionicons
+            name="notifications-outline"
+            size={20}
+            color={colors.text}
+          />
           {announcementCount > 0 ? (
-            <View className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-600 rounded-full items-center justify-center border border-white">
+            <View
+              style={{ borderColor: colors.surface }}
+              className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-600 rounded-full items-center justify-center border"
+            >
               <Text className="text-white text-[10px] font-bold">
                 {announcementCount > 9 ? "9+" : announcementCount}
               </Text>

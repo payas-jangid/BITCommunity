@@ -20,6 +20,7 @@ import {
   CAMPUS_ROLES,
   formatRoleLabel,
 } from "@/constants/campus";
+import { useTheme } from "@/context/ThemeContext";
 import { UserProfile, useUserProfile } from "@/context/UserProfileContext";
 import { pickAndUploadImage } from "@/utils/cloudinary";
 
@@ -29,6 +30,7 @@ export default function ProfileScreen() {
   const { signOut } = useAuth();
   const { profile, loadingProfile, refreshProfile, setProfile } =
     useUserProfile();
+  const { isDark, colors, toggleTheme } = useTheme();
 
   const [editMode, setEditMode] = useState(false);
   const [changedName, setChangedName] = useState("");
@@ -137,9 +139,12 @@ export default function ProfileScreen() {
 
   if (loadingProfile && !profile) {
     return (
-      <View className="flex-1 justify-center items-center bg-slate-50">
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text className="text-slate-400 text-xs mt-3">
+      <View
+        style={{ backgroundColor: colors.bg }}
+        className="flex-1 justify-center items-center"
+      >
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text style={{ color: colors.textMuted }} className="text-xs mt-3">
           Loading student profile...
         </Text>
       </View>
@@ -149,19 +154,26 @@ export default function ProfileScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={{ flex: 1, backgroundColor: "#F8FAFC" }}
+      style={{ flex: 1, backgroundColor: colors.bg }}
     >
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
         {/* Profile Hero Card */}
-        <View className="bg-white border border-slate-200 rounded-3xl p-6 items-center shadow-sm mb-4">
+        <View
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+          className="border rounded-3xl p-6 items-center shadow-sm mb-4"
+        >
           <View className="relative mb-3">
             {displayAvatar ? (
               <Image
                 source={{ uri: displayAvatar }}
-                className="w-24 h-24 rounded-full bg-slate-200 border-2 border-blue-100"
+                style={{ borderColor: colors.accentBorder }}
+                className="w-24 h-24 rounded-full bg-slate-200 border-2"
               />
             ) : (
               <View className="w-24 h-24 rounded-full bg-blue-600 items-center justify-center">
@@ -175,7 +187,8 @@ export default function ProfileScreen() {
               <TouchableOpacity
                 onPress={handlePickImage}
                 disabled={isUploading}
-                className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-slate-900 border-2 border-white items-center justify-center"
+                style={{ borderColor: colors.surface }}
+                className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-slate-900 border-2 items-center justify-center"
               >
                 {isUploading ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
@@ -186,51 +199,105 @@ export default function ProfileScreen() {
             ) : null}
           </View>
 
-          <Text className="text-xl font-extrabold text-slate-900">
+          <Text
+            style={{ color: colors.text }}
+            className="text-xl font-extrabold"
+          >
             {displayName}
           </Text>
-          <Text className="text-slate-400 text-xs mt-0.5">{displayEmail}</Text>
+          <Text style={{ color: colors.textMuted }} className="text-xs mt-0.5">
+            {displayEmail}
+          </Text>
 
           <View className="flex-row items-center gap-2 mt-3">
-            <View className="bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-              <Text className="text-blue-700 font-bold text-xs">
+            <View
+              style={{
+                backgroundColor: colors.accentSoft,
+                borderColor: colors.accentBorder,
+              }}
+              className="border px-3 py-1 rounded-full"
+            >
+              <Text
+                style={{ color: colors.accentText }}
+                className="font-bold text-xs"
+              >
                 {displayBranch === "Unassigned"
                   ? "Branch Not Set"
                   : displayBranch}
               </Text>
             </View>
-            <View className="bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-              <Text className="text-emerald-700 font-bold text-xs">
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(16, 185, 129, 0.16)"
+                  : "#ECFDF5",
+                borderColor: isDark
+                  ? "rgba(16, 185, 129, 0.35)"
+                  : "#A7F3D0",
+              }}
+              className="border px-3 py-1 rounded-full"
+            >
+              <Text
+                style={{ color: isDark ? "#6EE7B7" : "#047857" }}
+                className="font-bold text-xs"
+              >
                 {displayRole}
               </Text>
             </View>
           </View>
 
           {/* Activity Stats */}
-          <View className="flex-row w-full mt-5 pt-4 border-t border-slate-100">
+          <View
+            style={{ borderTopColor: colors.borderSubtle }}
+            className="flex-row w-full mt-5 pt-4 border-t"
+          >
             <View className="flex-1 items-center">
-              <Text className="text-slate-900 font-extrabold text-lg">
+              <Text
+                style={{ color: colors.text }}
+                className="font-extrabold text-lg"
+              >
                 {profile?._count?.messages ?? 0}
               </Text>
-              <Text className="text-slate-400 text-[11px] font-medium">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-[11px] font-medium"
+              >
                 Messages
               </Text>
             </View>
-            <View className="w-[1px] bg-slate-200" />
+            <View
+              style={{ backgroundColor: colors.border }}
+              className="w-[1px]"
+            />
             <View className="flex-1 items-center">
-              <Text className="text-slate-900 font-extrabold text-lg">
+              <Text
+                style={{ color: colors.text }}
+                className="font-extrabold text-lg"
+              >
                 {profile?._count?.announcements ?? 0}
               </Text>
-              <Text className="text-slate-400 text-[11px] font-medium">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-[11px] font-medium"
+              >
                 Posts
               </Text>
             </View>
-            <View className="w-[1px] bg-slate-200" />
+            <View
+              style={{ backgroundColor: colors.border }}
+              className="w-[1px]"
+            />
             <View className="flex-1 items-center">
-              <Text className="text-slate-900 font-extrabold text-lg">
+              <Text
+                style={{ color: colors.text }}
+                className="font-extrabold text-lg"
+              >
                 {joinedLabel}
               </Text>
-              <Text className="text-slate-400 text-[11px] font-medium">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-[11px] font-medium"
+              >
                 Joined
               </Text>
             </View>
@@ -239,28 +306,58 @@ export default function ProfileScreen() {
 
         {/* Details / Edit Form */}
         {!editMode ? (
-          <View className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm mb-4">
-            <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+          <View
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+            className="border rounded-3xl p-5 shadow-sm mb-4"
+          >
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs font-bold uppercase tracking-wider mb-3"
+            >
               Student Details
             </Text>
 
-            <View className="py-3 border-b border-slate-100 flex-row justify-between items-center">
-              <Text className="text-slate-500 text-sm">Full Name</Text>
-              <Text className="text-slate-900 font-bold text-sm">
+            <View
+              style={{ borderBottomColor: colors.borderSubtle }}
+              className="py-3 border-b flex-row justify-between items-center"
+            >
+              <Text style={{ color: colors.textSecondary }} className="text-sm">
+                Full Name
+              </Text>
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-sm"
+              >
                 {displayName}
               </Text>
             </View>
 
-            <View className="py-3 border-b border-slate-100 flex-row justify-between items-center">
-              <Text className="text-slate-500 text-sm">Branch</Text>
-              <Text className="text-slate-900 font-bold text-sm">
+            <View
+              style={{ borderBottomColor: colors.borderSubtle }}
+              className="py-3 border-b flex-row justify-between items-center"
+            >
+              <Text style={{ color: colors.textSecondary }} className="text-sm">
+                Branch
+              </Text>
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-sm"
+              >
                 {displayBranch}
               </Text>
             </View>
 
             <View className="py-3 flex-row justify-between items-center">
-              <Text className="text-slate-500 text-sm">Campus Role</Text>
-              <Text className="text-slate-900 font-bold text-sm">
+              <Text style={{ color: colors.textSecondary }} className="text-sm">
+                Campus Role
+              </Text>
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-sm"
+              >
                 {displayRole}
               </Text>
             </View>
@@ -274,23 +371,43 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
         ) : (
-          <View className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm mb-4">
-            <Text className="text-base font-extrabold text-slate-900 mb-4">
+          <View
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+            className="border rounded-3xl p-5 shadow-sm mb-4"
+          >
+            <Text
+              style={{ color: colors.text }}
+              className="text-base font-extrabold mb-4"
+            >
               Update Campus Profile
             </Text>
 
-            <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs font-bold uppercase tracking-wider mb-1.5"
+            >
               Display Name
             </Text>
             <TextInput
               placeholder="Enter your full name"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.placeholder}
               value={changedName}
               onChangeText={setChangedName}
-              className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm mb-4"
+              style={{
+                backgroundColor: colors.inputBg,
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+              className="border rounded-xl px-4 py-3 text-sm mb-4"
             />
 
-            <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs font-bold uppercase tracking-wider mb-2"
+            >
               Branch / Department
             </Text>
             <View className="flex-row flex-wrap gap-2 mb-3">
@@ -300,16 +417,19 @@ export default function ProfileScreen() {
                   <Pressable
                     key={item}
                     onPress={() => setBranch(item)}
-                    className={`px-3 py-1.5 rounded-xl border ${
-                      selected
-                        ? "bg-blue-600 border-blue-600"
-                        : "bg-slate-50 border-slate-200"
-                    }`}
+                    style={{
+                      backgroundColor: selected
+                        ? colors.accent
+                        : colors.inputBg,
+                      borderColor: selected ? colors.accent : colors.border,
+                    }}
+                    className="px-3 py-1.5 rounded-xl border"
                   >
                     <Text
-                      className={`text-xs font-bold ${
-                        selected ? "text-white" : "text-slate-700"
-                      }`}
+                      style={{
+                        color: selected ? "#FFFFFF" : colors.textSecondary,
+                      }}
+                      className="text-xs font-bold"
                     >
                       {item}
                     </Text>
@@ -319,13 +439,21 @@ export default function ProfileScreen() {
             </View>
             <TextInput
               placeholder="Or type custom branch (e.g., CSE, ECE)..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.placeholder}
               value={branch}
               onChangeText={setBranch}
-              className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm mb-4"
+              style={{
+                backgroundColor: colors.inputBg,
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+              className="border rounded-xl px-4 py-3 text-sm mb-4"
             />
 
-            <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs font-bold uppercase tracking-wider mb-2"
+            >
               Campus Role
             </Text>
             <View className="flex-row flex-wrap gap-2 mb-6">
@@ -336,16 +464,25 @@ export default function ProfileScreen() {
                   <Pressable
                     key={item.value}
                     onPress={() => setRole(item.value)}
-                    className={`px-3.5 py-2 rounded-xl border ${
-                      selected
-                        ? "bg-slate-900 border-slate-900"
-                        : "bg-slate-50 border-slate-200"
-                    }`}
+                    style={{
+                      backgroundColor: selected
+                        ? isDark
+                          ? "#3B82F6"
+                          : "#0F172A"
+                        : colors.inputBg,
+                      borderColor: selected
+                        ? isDark
+                          ? "#3B82F6"
+                          : "#0F172A"
+                        : colors.border,
+                    }}
+                    className="px-3.5 py-2 rounded-xl border"
                   >
                     <Text
-                      className={`text-xs font-bold ${
-                        selected ? "text-white" : "text-slate-700"
-                      }`}
+                      style={{
+                        color: selected ? "#FFFFFF" : colors.textSecondary,
+                      }}
+                      className="text-xs font-bold"
                     >
                       {item.label}
                     </Text>
@@ -358,9 +495,18 @@ export default function ProfileScreen() {
               <Pressable
                 onPress={cancelChanges}
                 disabled={isSaving}
-                className="flex-1 h-12 rounded-2xl bg-slate-100 border border-slate-200 items-center justify-center active:bg-slate-200"
+                style={{
+                  backgroundColor: colors.surfaceMuted,
+                  borderColor: colors.border,
+                }}
+                className="flex-1 h-12 rounded-2xl border items-center justify-center active:opacity-80"
               >
-                <Text className="text-slate-700 font-bold text-sm">Cancel</Text>
+                <Text
+                  style={{ color: colors.textSecondary }}
+                  className="font-bold text-sm"
+                >
+                  Cancel
+                </Text>
               </Pressable>
 
               <Pressable
@@ -380,13 +526,75 @@ export default function ProfileScreen() {
           </View>
         )}
 
+        {/* Appearance Card */}
+        <Pressable
+          onPress={toggleTheme}
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+          className="border rounded-2xl px-5 py-4 flex-row items-center justify-between mb-4 active:opacity-85"
+        >
+          <View className="flex-row items-center gap-3">
+            <View
+              style={{ backgroundColor: colors.surfaceMuted }}
+              className="w-10 h-10 rounded-xl items-center justify-center"
+            >
+              <Ionicons
+                name={isDark ? "moon" : "sunny"}
+                size={20}
+                color={isDark ? "#FBBF24" : "#F59E0B"}
+              />
+            </View>
+            <View>
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-sm"
+              >
+                App Appearance
+              </Text>
+              <Text style={{ color: colors.textMuted }} className="text-xs">
+                {isDark ? "Dark theme enabled" : "Light theme enabled"}
+              </Text>
+            </View>
+          </View>
+
+          <View
+            style={{
+              backgroundColor: colors.accentSoft,
+              borderColor: colors.accentBorder,
+            }}
+            className="border px-3 py-1.5 rounded-full"
+          >
+            <Text
+              style={{ color: colors.accentText }}
+              className="font-bold text-xs"
+            >
+              Switch to {isDark ? "Light" : "Dark"}
+            </Text>
+          </View>
+        </Pressable>
+
         {/* Sign Out Card */}
         <TouchableOpacity
           onPress={handleSignOut}
-          className="bg-white border border-rose-200 rounded-2xl px-5 py-4 flex-row items-center justify-center gap-2 active:bg-rose-50"
+          style={{
+            backgroundColor: isDark ? "rgba(244, 63, 94, 0.12)" : "#FFFFFF",
+            borderColor: isDark ? "rgba(244, 63, 94, 0.35)" : "#FECDD3",
+          }}
+          className="border rounded-2xl px-5 py-4 flex-row items-center justify-center gap-2 active:opacity-80"
         >
-          <Ionicons name="log-out-outline" size={20} color="#E11D48" />
-          <Text className="text-rose-600 font-bold text-sm">Sign Out</Text>
+          <Ionicons
+            name="log-out-outline"
+            size={20}
+            color={isDark ? "#FB7185" : "#E11D48"}
+          />
+          <Text
+            style={{ color: isDark ? "#FDA4AF" : "#E11D48" }}
+            className="font-bold text-sm"
+          >
+            Sign Out
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

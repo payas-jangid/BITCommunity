@@ -1,16 +1,20 @@
 import { Stack } from "expo-router";
+import { useTheme } from "@/context/ThemeContext";
 
 export default function AuthLayout() {
+  const { colors } = useTheme();
+
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#F8FAFC" },
+        contentStyle: { backgroundColor: colors.bg },
       }}
     >
       <Stack.Screen name="get-started" />
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="sign-up" />
+      <Stack.Screen name="sso-callback" />
     </Stack>
   );
 }

@@ -24,6 +24,7 @@ import {
   formatRoleLabel,
   getTagStyle,
 } from "@/constants/campus";
+import { useTheme } from "@/context/ThemeContext";
 import { useUserProfile } from "@/context/UserProfileContext";
 
 interface AnnouncementAuthor {
@@ -79,6 +80,7 @@ export default function AnnouncementsScreen() {
   const authApi = useAuthenticated();
   const router = useRouter();
   const { profile, setAnnouncementCount } = useUserProfile();
+  const { isDark, colors } = useTheme();
 
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,7 +92,6 @@ export default function AnnouncementsScreen() {
   const [selectedAnnouncement, setSelectedAnnouncement] =
     useState<Announcement | null>(null);
 
-  // Create announcement modal state
   const [createVisible, setCreateVisible] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -224,81 +225,157 @@ export default function AnnouncementsScreen() {
       {profile?.branch === "Unassigned" ? (
         <Pressable
           onPress={() => router.push("/profile")}
-          className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-3 flex-row items-center justify-between active:bg-amber-100"
+          style={{
+            backgroundColor: isDark ? "rgba(245, 158, 11, 0.14)" : "#FFFBEB",
+            borderColor: isDark ? "rgba(245, 158, 11, 0.35)" : "#FDE68A",
+          }}
+          className="border rounded-2xl p-3.5 mb-3 flex-row items-center justify-between active:opacity-85"
         >
           <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-            <View className="w-9 h-9 rounded-xl bg-amber-100 items-center justify-center">
-              <Ionicons name="school-outline" size={18} color="#B45309" />
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(245, 158, 11, 0.25)"
+                  : "#FEF3C7",
+              }}
+              className="w-9 h-9 rounded-xl items-center justify-center"
+            >
+              <Ionicons
+                name="school-outline"
+                size={18}
+                color={isDark ? "#FCD34D" : "#B45309"}
+              />
             </View>
             <View className="flex-1">
-              <Text className="text-amber-900 font-bold text-xs">
+              <Text
+                style={{ color: isDark ? "#FDE68A" : "#78350F" }}
+                className="font-bold text-xs"
+              >
                 Complete your student profile
               </Text>
-              <Text className="text-amber-700 text-[11px] mt-0.5">
+              <Text
+                style={{ color: isDark ? "#FCD34D" : "#B45309" }}
+                className="text-[11px] mt-0.5"
+              >
                 Tap to set your BIT branch & campus role
               </Text>
             </View>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#B45309" />
+          <Ionicons
+            name="chevron-forward"
+            size={18}
+            color={isDark ? "#FCD34D" : "#B45309"}
+          />
         </Pressable>
       ) : null}
 
       <View className="flex-row gap-2.5 mb-4">
         <Pressable
           onPress={() => router.push("/chatrooms")}
-          className="flex-1 bg-white border border-slate-200 rounded-2xl p-3.5 flex-row items-center gap-3 shadow-sm active:bg-slate-50"
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+          className="flex-1 border rounded-2xl p-3.5 flex-row items-center gap-3 shadow-sm active:opacity-85"
         >
-          <View className="w-10 h-10 rounded-xl bg-blue-50 items-center justify-center">
-            <Ionicons name="chatbubbles" size={20} color="#2563EB" />
+          <View
+            style={{ backgroundColor: colors.accentSoft }}
+            className="w-10 h-10 rounded-xl items-center justify-center"
+          >
+            <Ionicons name="chatbubbles" size={20} color={colors.accent} />
           </View>
           <View className="flex-1">
-            <Text className="text-slate-900 font-bold text-sm">Channels</Text>
-            <Text className="text-slate-400 text-[11px]">Batch & Branch</Text>
+            <Text style={{ color: colors.text }} className="font-bold text-sm">
+              Channels
+            </Text>
+            <Text style={{ color: colors.textMuted }} className="text-[11px]">
+              Batch & Branch
+            </Text>
           </View>
         </Pressable>
 
         <Pressable
           onPress={() => router.push("/chatbot")}
-          className="flex-1 bg-white border border-slate-200 rounded-2xl p-3.5 flex-row items-center gap-3 shadow-sm active:bg-slate-50"
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+          className="flex-1 border rounded-2xl p-3.5 flex-row items-center gap-3 shadow-sm active:opacity-85"
         >
-          <View className="w-10 h-10 rounded-xl bg-violet-50 items-center justify-center">
-            <Ionicons name="sparkles" size={20} color="#7C3AED" />
+          <View
+            style={{
+              backgroundColor: isDark ? "rgba(124, 58, 237, 0.18)" : "#F5F3FF",
+            }}
+            className="w-10 h-10 rounded-xl items-center justify-center"
+          >
+            <Ionicons
+              name="sparkles"
+              size={20}
+              color={isDark ? "#A78BFA" : "#7C3AED"}
+            />
           </View>
           <View className="flex-1">
-            <Text className="text-slate-900 font-bold text-sm">BIT AI</Text>
-            <Text className="text-slate-400 text-[11px]">Study & Code</Text>
+            <Text style={{ color: colors.text }} className="font-bold text-sm">
+              BIT AI
+            </Text>
+            <Text style={{ color: colors.textMuted }} className="text-[11px]">
+              Study & Code
+            </Text>
           </View>
         </Pressable>
       </View>
 
       <View className="flex-row items-center justify-between mb-3">
         <View>
-          <Text className="text-xl font-extrabold text-slate-900">
+          <Text
+            style={{ color: colors.text }}
+            className="text-xl font-extrabold"
+          >
             Campus Announcements
           </Text>
-          <Text className="text-slate-400 text-xs mt-0.5">
+          <Text
+            style={{ color: colors.textMuted }}
+            className="text-xs mt-0.5"
+          >
             Official club events, workshops & notices
           </Text>
         </View>
-        <View className="bg-slate-200/70 px-2.5 py-1 rounded-full">
-          <Text className="text-slate-700 font-bold text-xs">
+        <View
+          style={{ backgroundColor: colors.surfaceMuted }}
+          className="px-2.5 py-1 rounded-full"
+        >
+          <Text
+            style={{ color: colors.textSecondary }}
+            className="font-bold text-xs"
+          >
             {filteredAnnouncements.length} posts
           </Text>
         </View>
       </View>
 
-      <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-3.5 h-11 mb-3">
-        <Ionicons name="search-outline" size={18} color="#94A3B8" />
+      <View
+        style={{
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+        }}
+        className="flex-row items-center border rounded-2xl px-3.5 h-11 mb-3"
+      >
+        <Ionicons name="search-outline" size={18} color={colors.textMuted} />
         <TextInput
           placeholder="Search events, clubs, or notices..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.placeholder}
           value={searchQuery}
           onChangeText={setSearchQuery}
-          className="flex-1 ml-2.5 text-slate-800 text-sm"
+          style={{ color: colors.text }}
+          className="flex-1 ml-2.5 text-sm"
         />
         {searchQuery ? (
           <Pressable onPress={() => setSearchQuery("")} className="p-1">
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            <Ionicons
+              name="close-circle"
+              size={18}
+              color={colors.textMuted}
+            />
           </Pressable>
         ) : null}
       </View>
@@ -315,16 +392,15 @@ export default function AnnouncementsScreen() {
             <Pressable
               key={tag}
               onPress={() => setSelectedTag(tag)}
-              className={`px-3.5 py-1.5 rounded-full border ${
-                active
-                  ? "bg-slate-900 border-slate-900"
-                  : "bg-white border-slate-200"
-              }`}
+              style={{
+                backgroundColor: active ? colors.accent : colors.surface,
+                borderColor: active ? colors.accent : colors.border,
+              }}
+              className="px-3.5 py-1.5 rounded-full border"
             >
               <Text
-                className={`text-xs font-semibold ${
-                  active ? "text-white" : "text-slate-600"
-                }`}
+                style={{ color: active ? "#FFFFFF" : colors.textSecondary }}
+                className="text-xs font-semibold"
               >
                 {label}
               </Text>
@@ -337,9 +413,15 @@ export default function AnnouncementsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center bg-slate-50">
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text className="text-slate-400 text-xs font-medium mt-3">
+      <View
+        style={{ backgroundColor: colors.bg }}
+        className="flex-1 justify-center items-center"
+      >
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text
+          style={{ color: colors.textMuted }}
+          className="text-xs font-medium mt-3"
+        >
           Loading BIT Mesra feed...
         </Text>
       </View>
@@ -347,7 +429,7 @@ export default function AnnouncementsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-slate-50">
+    <View style={{ backgroundColor: colors.bg }} className="flex-1">
       <FlatList
         data={filteredAnnouncements}
         keyExtractor={(item) => String(item.id)}
@@ -360,17 +442,34 @@ export default function AnnouncementsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={["#2563EB"]}
+            colors={[colors.accent]}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={
           error ? (
-            <View className="bg-white border border-rose-200 rounded-2xl p-6 items-center mt-4">
-              <Ionicons name="cloud-offline-outline" size={32} color="#E11D48" />
-              <Text className="text-slate-900 font-bold text-base mt-2">
+            <View
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: isDark ? "rgba(244, 63, 94, 0.35)" : "#FECDD3",
+              }}
+              className="border rounded-2xl p-6 items-center mt-4"
+            >
+              <Ionicons
+                name="cloud-offline-outline"
+                size={32}
+                color="#E11D48"
+              />
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-base mt-2"
+              >
                 Unable to load feed
               </Text>
-              <Text className="text-slate-500 text-xs text-center mt-1 mb-4">
+              <Text
+                style={{ color: colors.textSecondary }}
+                className="text-xs text-center mt-1 mb-4"
+              >
                 {error}
               </Text>
               <Pressable
@@ -381,12 +480,28 @@ export default function AnnouncementsScreen() {
               </Pressable>
             </View>
           ) : (
-            <View className="bg-white border border-slate-200 rounded-2xl p-8 items-center mt-4">
-              <Ionicons name="megaphone-outline" size={34} color="#94A3B8" />
-              <Text className="text-slate-800 font-bold text-base mt-3">
+            <View
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
+              className="border rounded-2xl p-8 items-center mt-4"
+            >
+              <Ionicons
+                name="megaphone-outline"
+                size={34}
+                color={colors.textMuted}
+              />
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-base mt-3"
+              >
                 No announcements found
               </Text>
-              <Text className="text-slate-400 text-xs text-center mt-1">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-xs text-center mt-1"
+              >
                 {searchQuery || selectedTag !== "ALL"
                   ? "Try clearing your search or switching category filters."
                   : "Be the first to share an update with BIT Mesra."}
@@ -402,7 +517,11 @@ export default function AnnouncementsScreen() {
           return (
             <Pressable
               onPress={() => setSelectedAnnouncement(item)}
-              className="bg-white p-4 rounded-2xl mb-3 border border-slate-200 shadow-sm active:bg-slate-50"
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
+              className="p-4 rounded-2xl mb-3 border shadow-sm active:opacity-90"
             >
               <View className="flex-row justify-between items-center mb-3">
                 <View className="flex-row items-center gap-2.5 flex-1 pr-2">
@@ -412,8 +531,14 @@ export default function AnnouncementsScreen() {
                       className="w-9 h-9 rounded-full bg-slate-200"
                     />
                   ) : (
-                    <View className="w-9 h-9 rounded-full bg-blue-100 items-center justify-center">
-                      <Text className="text-blue-700 font-bold text-sm">
+                    <View
+                      style={{ backgroundColor: colors.accentSoft }}
+                      className="w-9 h-9 rounded-full items-center justify-center"
+                    >
+                      <Text
+                        style={{ color: colors.accentText }}
+                        className="font-bold text-sm"
+                      >
                         {authorInitial}
                       </Text>
                     </View>
@@ -421,12 +546,16 @@ export default function AnnouncementsScreen() {
 
                   <View className="flex-1">
                     <Text
-                      className="text-slate-900 font-bold text-xs"
+                      style={{ color: colors.text }}
+                      className="font-bold text-xs"
                       numberOfLines={1}
                     >
                       {item.author?.name || "Campus Admin"}
                     </Text>
-                    <Text className="text-slate-400 text-[11px]">
+                    <Text
+                      style={{ color: colors.textMuted }}
+                      className="text-[11px]"
+                    >
                       {formatRoleLabel(item.author?.role)}
                       {item.author?.branch && item.author.branch !== "ALL"
                         ? ` • ${item.author.branch}`
@@ -452,34 +581,57 @@ export default function AnnouncementsScreen() {
                 </View>
               </View>
 
-              <Text className="text-base font-extrabold text-slate-900 mb-1.5">
+              <Text
+                style={{ color: colors.text }}
+                className="text-base font-extrabold mb-1.5"
+              >
                 {item.title}
               </Text>
               <Text
-                className="text-slate-600 text-sm leading-relaxed"
+                style={{ color: colors.textSecondary }}
+                className="text-sm leading-relaxed"
                 numberOfLines={3}
               >
                 {item.description}
               </Text>
 
               {item.eventDate || item.eventTime ? (
-                <View className="flex-row flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+                <View
+                  style={{ borderTopColor: colors.borderSubtle }}
+                  className="flex-row flex-wrap items-center gap-2 mt-3 pt-3 border-t"
+                >
                   {item.eventDate ? (
-                    <View className="flex-row items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    <View
+                      style={{ backgroundColor: colors.surfaceMuted }}
+                      className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg"
+                    >
                       <Ionicons
                         name="calendar-outline"
                         size={13}
-                        color="#475569"
+                        color={colors.textSecondary}
                       />
-                      <Text className="text-slate-700 text-[11px] font-semibold">
+                      <Text
+                        style={{ color: colors.textSecondary }}
+                        className="text-[11px] font-semibold"
+                      >
                         {item.eventDate}
                       </Text>
                     </View>
                   ) : null}
                   {item.eventTime ? (
-                    <View className="flex-row items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
-                      <Ionicons name="time-outline" size={13} color="#475569" />
-                      <Text className="text-slate-700 text-[11px] font-semibold">
+                    <View
+                      style={{ backgroundColor: colors.surfaceMuted }}
+                      className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg"
+                    >
+                      <Ionicons
+                        name="time-outline"
+                        size={13}
+                        color={colors.textSecondary}
+                      />
+                      <Text
+                        style={{ color: colors.textSecondary }}
+                        className="text-[11px] font-semibold"
+                      >
                         {item.eventTime}
                       </Text>
                     </View>
@@ -507,8 +659,11 @@ export default function AnnouncementsScreen() {
         visible={Boolean(selectedAnnouncement)}
         onRequestClose={() => setSelectedAnnouncement(null)}
       >
-        <View className="flex-1 justify-end bg-black/45">
-          <View className="bg-white rounded-t-3xl p-6 max-h-[85%]">
+        <View className="flex-1 justify-end bg-black/55">
+          <View
+            style={{ backgroundColor: colors.surface }}
+            className="rounded-t-3xl p-6 max-h-[85%]"
+          >
             {selectedAnnouncement ? (
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View className="flex-row justify-between items-center mb-4">
@@ -531,29 +686,49 @@ export default function AnnouncementsScreen() {
 
                   <Pressable
                     onPress={() => setSelectedAnnouncement(null)}
-                    className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
+                    style={{ backgroundColor: colors.surfaceMuted }}
+                    className="w-9 h-9 rounded-full items-center justify-center"
                   >
-                    <Ionicons name="close" size={20} color="#475569" />
+                    <Ionicons
+                      name="close"
+                      size={20}
+                      color={colors.textSecondary}
+                    />
                   </Pressable>
                 </View>
 
-                <Text className="text-2xl font-extrabold text-slate-900 mb-3">
+                <Text
+                  style={{ color: colors.text }}
+                  className="text-2xl font-extrabold mb-3"
+                >
                   {selectedAnnouncement.title}
                 </Text>
 
-                <View className="flex-row items-center gap-2.5 mb-4 pb-4 border-b border-slate-100">
-                  <View className="w-10 h-10 rounded-full bg-blue-100 items-center justify-center">
-                    <Text className="text-blue-700 font-bold text-sm">
+                <View
+                  style={{ borderBottomColor: colors.borderSubtle }}
+                  className="flex-row items-center gap-2.5 mb-4 pb-4 border-b"
+                >
+                  <View
+                    style={{ backgroundColor: colors.accentSoft }}
+                    className="w-10 h-10 rounded-full items-center justify-center"
+                  >
+                    <Text
+                      style={{ color: colors.accentText }}
+                      className="font-bold text-sm"
+                    >
                       {selectedAnnouncement.author?.name
                         ?.charAt(0)
                         .toUpperCase() || "B"}
                     </Text>
                   </View>
                   <View>
-                    <Text className="text-slate-900 font-bold text-sm">
+                    <Text
+                      style={{ color: colors.text }}
+                      className="font-bold text-sm"
+                    >
                       {selectedAnnouncement.author?.name || "Campus Admin"}
                     </Text>
-                    <Text className="text-slate-400 text-xs">
+                    <Text style={{ color: colors.textMuted }} className="text-xs">
                       {formatRoleLabel(selectedAnnouncement.author?.role)} •{" "}
                       {new Date(
                         selectedAnnouncement.createdAt,
@@ -562,14 +737,26 @@ export default function AnnouncementsScreen() {
                   </View>
                 </View>
 
-                <Text className="text-slate-700 text-base leading-relaxed mb-5">
+                <Text
+                  style={{ color: colors.textSecondary }}
+                  className="text-base leading-relaxed mb-5"
+                >
                   {selectedAnnouncement.description}
                 </Text>
 
                 {selectedAnnouncement.eventDate ||
                 selectedAnnouncement.eventTime ? (
-                  <View className="bg-slate-50 border border-slate-200 rounded-2xl p-4 gap-2 mb-5">
-                    <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <View
+                    style={{
+                      backgroundColor: colors.bg,
+                      borderColor: colors.border,
+                    }}
+                    className="border rounded-2xl p-4 gap-2 mb-5"
+                  >
+                    <Text
+                      style={{ color: colors.textMuted }}
+                      className="text-xs font-bold uppercase tracking-wider"
+                    >
                       Event Schedule
                     </Text>
                     {selectedAnnouncement.eventDate ? (
@@ -577,9 +764,12 @@ export default function AnnouncementsScreen() {
                         <Ionicons
                           name="calendar-outline"
                           size={16}
-                          color="#2563EB"
+                          color={colors.accent}
                         />
-                        <Text className="text-slate-800 text-sm font-semibold">
+                        <Text
+                          style={{ color: colors.text }}
+                          className="text-sm font-semibold"
+                        >
                           {selectedAnnouncement.eventDate}
                         </Text>
                       </View>
@@ -589,9 +779,12 @@ export default function AnnouncementsScreen() {
                         <Ionicons
                           name="time-outline"
                           size={16}
-                          color="#2563EB"
+                          color={colors.accent}
                         />
-                        <Text className="text-slate-800 text-sm font-semibold">
+                        <Text
+                          style={{ color: colors.text }}
+                          className="text-sm font-semibold"
+                        >
                           {selectedAnnouncement.eventTime}
                         </Text>
                       </View>
@@ -605,7 +798,15 @@ export default function AnnouncementsScreen() {
                       handleDeleteAnnouncement(selectedAnnouncement)
                     }
                     disabled={deletingId === selectedAnnouncement.id}
-                    className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl bg-rose-50 border border-rose-200 active:bg-rose-100"
+                    style={{
+                      backgroundColor: isDark
+                        ? "rgba(244, 63, 94, 0.14)"
+                        : "#FFF1F2",
+                      borderColor: isDark
+                        ? "rgba(244, 63, 94, 0.35)"
+                        : "#FECDD3",
+                    }}
+                    className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl border active:opacity-80"
                   >
                     {deletingId === selectedAnnouncement.id ? (
                       <ActivityIndicator size="small" color="#E11D48" />
@@ -614,9 +815,12 @@ export default function AnnouncementsScreen() {
                         <Ionicons
                           name="trash-outline"
                           size={18}
-                          color="#E11D48"
+                          color={isDark ? "#FB7185" : "#E11D48"}
                         />
-                        <Text className="text-rose-600 font-bold text-sm">
+                        <Text
+                          style={{ color: isDark ? "#FDA4AF" : "#E11D48" }}
+                          className="font-bold text-sm"
+                        >
                           Delete Announcement
                         </Text>
                       </>
@@ -637,29 +841,46 @@ export default function AnnouncementsScreen() {
         onRequestClose={() => setCreateVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          className="flex-1 justify-end bg-black/45"
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          className="flex-1 justify-end bg-black/55"
         >
-          <View className="bg-white rounded-t-3xl p-6 max-h-[90%]">
+          <View
+            style={{ backgroundColor: colors.surface }}
+            className="rounded-t-3xl p-6 max-h-[90%]"
+          >
             <ScrollView keyboardShouldPersistTaps="handled">
               <View className="flex-row justify-between items-center mb-5">
                 <View>
-                  <Text className="text-xl font-extrabold text-slate-900">
+                  <Text
+                    style={{ color: colors.text }}
+                    className="text-xl font-extrabold"
+                  >
                     New Announcement
                   </Text>
-                  <Text className="text-slate-400 text-xs mt-0.5">
+                  <Text
+                    style={{ color: colors.textMuted }}
+                    className="text-xs mt-0.5"
+                  >
                     Share an event, notice, or club update
                   </Text>
                 </View>
                 <Pressable
                   onPress={() => setCreateVisible(false)}
-                  className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
+                  style={{ backgroundColor: colors.surfaceMuted }}
+                  className="w-9 h-9 rounded-full items-center justify-center"
                 >
-                  <Ionicons name="close" size={20} color="#475569" />
+                  <Ionicons
+                    name="close"
+                    size={20}
+                    color={colors.textSecondary}
+                  />
                 </Pressable>
               </View>
 
-              <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-xs font-bold uppercase tracking-wider mb-2"
+              >
                 Category
               </Text>
               <ScrollView
@@ -673,16 +894,19 @@ export default function AnnouncementsScreen() {
                     <Pressable
                       key={tag}
                       onPress={() => setNewTag(tag)}
-                      className={`px-3.5 py-2 rounded-xl border ${
-                        selected
-                          ? "bg-blue-600 border-blue-600"
-                          : "bg-slate-50 border-slate-200"
-                      }`}
+                      style={{
+                        backgroundColor: selected
+                          ? colors.accent
+                          : colors.inputBg,
+                        borderColor: selected ? colors.accent : colors.border,
+                      }}
+                      className="px-3.5 py-2 rounded-xl border"
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          selected ? "text-white" : "text-slate-700"
-                        }`}
+                        style={{
+                          color: selected ? "#FFFFFF" : colors.textSecondary,
+                        }}
+                        className="text-xs font-bold"
                       >
                         {getTagStyle(tag).label}
                       </Text>
@@ -691,24 +915,40 @@ export default function AnnouncementsScreen() {
                 })}
               </ScrollView>
 
-              <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-xs font-bold uppercase tracking-wider mb-1.5"
+              >
                 Title
               </Text>
               <TextInput
-                className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl mb-4 text-slate-900 text-sm"
+                style={{
+                  backgroundColor: colors.inputBg,
+                  borderColor: colors.border,
+                  color: colors.text,
+                }}
+                className="border p-3.5 rounded-xl mb-4 text-sm"
                 placeholder="e.g., IEEE Robotics Orientation Session"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.placeholder}
                 value={newTitle}
                 onChangeText={setNewTitle}
               />
 
-              <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-xs font-bold uppercase tracking-wider mb-1.5"
+              >
                 Description
               </Text>
               <TextInput
-                className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl mb-4 text-slate-900 text-sm min-h-[100px]"
+                style={{
+                  backgroundColor: colors.inputBg,
+                  borderColor: colors.border,
+                  color: colors.text,
+                }}
+                className="border p-3.5 rounded-xl mb-4 text-sm min-h-[100px]"
                 placeholder="Share details, eligibility, venue, or registration steps..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.placeholder}
                 value={newDescription}
                 onChangeText={setNewDescription}
                 multiline
@@ -717,25 +957,41 @@ export default function AnnouncementsScreen() {
 
               <View className="flex-row gap-3 mb-6">
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  <Text
+                    style={{ color: colors.textMuted }}
+                    className="text-xs font-bold uppercase tracking-wider mb-1.5"
+                  >
                     Event Date (Optional)
                   </Text>
                   <TextInput
-                    className="bg-slate-50 border border-slate-200 p-3 rounded-xl text-slate-900 text-sm"
+                    style={{
+                      backgroundColor: colors.inputBg,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    }}
+                    className="border p-3 rounded-xl text-sm"
                     placeholder="e.g., Aug 20, 2026"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.placeholder}
                     value={newEventDate}
                     onChangeText={setNewEventDate}
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  <Text
+                    style={{ color: colors.textMuted }}
+                    className="text-xs font-bold uppercase tracking-wider mb-1.5"
+                  >
                     Time / Venue
                   </Text>
                   <TextInput
-                    className="bg-slate-50 border border-slate-200 p-3 rounded-xl text-slate-900 text-sm"
+                    style={{
+                      backgroundColor: colors.inputBg,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    }}
+                    className="border p-3 rounded-xl text-sm"
                     placeholder="5:00 PM • LH-1"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.placeholder}
                     value={newEventTime}
                     onChangeText={setNewEventTime}
                   />
@@ -747,16 +1003,26 @@ export default function AnnouncementsScreen() {
                 disabled={
                   !newTitle.trim() || !newDescription.trim() || submitting
                 }
-                className={`h-13 py-3.5 rounded-2xl items-center justify-center ${
-                  newTitle.trim() && newDescription.trim()
-                    ? "bg-blue-600 active:bg-blue-700"
-                    : "bg-slate-300"
-                }`}
+                style={{
+                  backgroundColor:
+                    newTitle.trim() && newDescription.trim()
+                      ? colors.accent
+                      : colors.surfaceMuted,
+                }}
+                className="py-3.5 rounded-2xl items-center justify-center"
               >
                 {submitting ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text className="text-white font-bold text-sm">
+                  <Text
+                    style={{
+                      color:
+                        newTitle.trim() && newDescription.trim()
+                          ? "#FFFFFF"
+                          : colors.textMuted,
+                    }}
+                    className="font-bold text-sm"
+                  >
                     Publish to Campus Feed
                   </Text>
                 )}

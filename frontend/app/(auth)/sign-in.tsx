@@ -14,9 +14,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import GoogleAuthButton from "@/components/GoogleAuthButton";
+import { useTheme } from "@/context/ThemeContext";
 
 export default function SignInScreen() {
   const { signIn, fetchStatus, errors } = useSignIn();
+  const { isDark, colors, toggleTheme } = useTheme();
   const router = useRouter();
 
   const [emailAddress, setEmailAddress] = useState("");
@@ -65,7 +68,7 @@ export default function SignInScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#F8FAFC" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
@@ -79,21 +82,49 @@ export default function SignInScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View>
-            <Pressable
-              onPress={() => router.replace("/(auth)/get-started")}
-              className="w-10 h-10 rounded-xl bg-white border border-slate-200 items-center justify-center mb-8 active:bg-slate-100"
-            >
-              <Ionicons name="arrow-back" size={20} color="#0F172A" />
-            </Pressable>
+            <View className="flex-row items-center justify-between mb-8">
+              <Pressable
+                onPress={() => router.replace("/(auth)/get-started")}
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+                className="w-10 h-10 rounded-xl border items-center justify-center active:opacity-75"
+              >
+                <Ionicons name="arrow-back" size={20} color={colors.text} />
+              </Pressable>
+
+              <Pressable
+                onPress={toggleTheme}
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+                className="w-10 h-10 rounded-xl border items-center justify-center active:opacity-75"
+                accessibilityLabel="Toggle dark or light theme"
+              >
+                <Ionicons
+                  name={isDark ? "sunny-outline" : "moon-outline"}
+                  size={20}
+                  color={isDark ? "#FBBF24" : colors.text}
+                />
+              </Pressable>
+            </View>
 
             <View className="w-12 h-12 rounded-2xl bg-blue-600 items-center justify-center mb-4">
               <Text className="text-white font-extrabold text-lg">BIT</Text>
             </View>
 
-            <Text className="text-3xl font-extrabold text-slate-900 tracking-tight">
+            <Text
+              style={{ color: colors.text }}
+              className="text-3xl font-extrabold tracking-tight"
+            >
               Welcome back
             </Text>
-            <Text className="text-slate-500 text-sm mt-1.5 mb-7">
+            <Text
+              style={{ color: colors.textSecondary }}
+              className="text-sm mt-1.5 mb-7"
+            >
               Sign in to access BIT Mesra announcements, channels, and BIT AI.
             </Text>
 
@@ -107,48 +138,72 @@ export default function SignInScreen() {
             ) : null}
 
             <View className="mb-4">
-              <Text className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+              <Text
+                style={{ color: colors.textSecondary }}
+                className="text-xs font-bold uppercase tracking-wider mb-1.5 ml-1"
+              >
                 Campus Email
               </Text>
-              <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-4 h-14">
-                <Ionicons name="mail-outline" size={18} color="#64748B" />
+              <View
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+                className="flex-row items-center border rounded-2xl px-4 h-14"
+              >
+                <Ionicons
+                  name="mail-outline"
+                  size={18}
+                  color={colors.textMuted}
+                />
                 <TextInput
                   autoCapitalize="none"
                   autoComplete="email"
                   keyboardType="email-address"
                   value={emailAddress}
                   placeholder="btech10001.24@bitmesra.ac.in"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.placeholder}
                   onChangeText={setEmailAddress}
                   editable={!isLoading}
-                  className="flex-1 ml-3 text-slate-900 text-base"
+                  style={{ color: colors.text }}
+                  className="flex-1 ml-3 text-base"
                 />
               </View>
               {errors?.fields?.identifier ? (
-                <Text className="text-rose-600 text-xs mt-1.5 ml-1">
+                <Text className="text-rose-500 text-xs mt-1.5 ml-1">
                   {errors.fields.identifier.message}
                 </Text>
               ) : null}
             </View>
 
             <View className="mb-6">
-              <Text className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+              <Text
+                style={{ color: colors.textSecondary }}
+                className="text-xs font-bold uppercase tracking-wider mb-1.5 ml-1"
+              >
                 Password
               </Text>
-              <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-4 h-14">
+              <View
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+                className="flex-row items-center border rounded-2xl px-4 h-14"
+              >
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color="#64748B"
+                  color={colors.textMuted}
                 />
                 <TextInput
                   value={password}
                   placeholder="Enter your password"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.placeholder}
                   secureTextEntry={!showPassword}
                   onChangeText={setPassword}
                   editable={!isLoading}
-                  className="flex-1 ml-3 text-slate-900 text-base"
+                  style={{ color: colors.text }}
+                  className="flex-1 ml-3 text-base"
                 />
                 <Pressable
                   onPress={() => setShowPassword((prev) => !prev)}
@@ -157,12 +212,12 @@ export default function SignInScreen() {
                   <Ionicons
                     name={showPassword ? "eye-off-outline" : "eye-outline"}
                     size={20}
-                    color="#64748B"
+                    color={colors.textMuted}
                   />
                 </Pressable>
               </View>
               {errors?.fields?.password ? (
-                <Text className="text-rose-600 text-xs mt-1.5 ml-1">
+                <Text className="text-rose-500 text-xs mt-1.5 ml-1">
                   {errors.fields.password.message}
                 </Text>
               ) : null}
@@ -172,7 +227,7 @@ export default function SignInScreen() {
               onPress={onSignInPress}
               disabled={isLoading}
               className={`h-14 rounded-2xl justify-center items-center shadow-sm active:opacity-90 ${
-                isLoading ? "bg-blue-300" : "bg-blue-600"
+                isLoading ? "bg-blue-400" : "bg-blue-600"
               }`}
             >
               {isLoading ? (
@@ -181,17 +236,46 @@ export default function SignInScreen() {
                 <Text className="text-white text-base font-bold">Sign In</Text>
               )}
             </TouchableOpacity>
-          </View>
 
-          <View className="flex-row justify-center items-center gap-1.5 py-4 mt-6">
-            <Text className="text-slate-500 text-sm">
-              New to BIT Community?
-            </Text>
-            <Pressable onPress={() => router.replace("/(auth)/sign-up")}>
-              <Text className="text-blue-600 font-bold text-sm">
-                Create Account
+            <View className="flex-row items-center my-5">
+              <View
+                style={{ backgroundColor: colors.border }}
+                className="flex-1 h-[1px]"
+              />
+              <Text
+                style={{ color: colors.textMuted }}
+                className="mx-3 text-xs font-semibold uppercase tracking-wider"
+              >
+                or
               </Text>
-            </Pressable>
+              <View
+                style={{ backgroundColor: colors.border }}
+                className="flex-1 h-[1px]"
+              />
+            </View>
+
+            <View className="gap-3">
+              <GoogleAuthButton
+                label="Continue with Google"
+                disabled={isLoading}
+                onError={setFormError}
+              />
+
+              <Pressable
+                onPress={() => router.push("/(auth)/sign-up")}
+                disabled={isLoading}
+                style={{
+                  backgroundColor: isDark ? "#1E293B" : "#0F172A",
+                  borderColor: isDark ? "#334155" : "#0F172A",
+                }}
+                className="h-14 rounded-2xl border items-center justify-center flex-row gap-2 shadow-sm active:opacity-85"
+              >
+                <Ionicons name="person-add-outline" size={18} color="#FFFFFF" />
+                <Text className="text-white font-bold text-base">
+                  Create Campus Account
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

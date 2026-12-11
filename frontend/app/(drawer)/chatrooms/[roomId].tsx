@@ -20,6 +20,7 @@ import ChatMessageBubble, {
   ChatBubbleMessage,
 } from "@/components/ChatMessageBubble";
 import { SOCKET_URL, useAuthenticated } from "@/config/api";
+import { useTheme } from "@/context/ThemeContext";
 import { useUserProfile } from "@/context/UserProfileContext";
 import { pickAndUploadImage } from "@/utils/cloudinary";
 
@@ -35,6 +36,7 @@ export default function ChatRoomDetails() {
   const authApi = useAuthenticated();
   const { user } = useUser();
   const { profile } = useUserProfile();
+  const { isDark, colors, toggleTheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
 
@@ -195,73 +197,126 @@ export default function ChatRoomDetails() {
   };
 
   return (
-    <View className="flex-1 bg-slate-50">
+    <View style={{ backgroundColor: colors.bg }} className="flex-1">
       {/* Custom Channel Header */}
       <View
-        style={{ paddingTop: insets.top + 8 }}
-        className="bg-white border-b border-slate-200 px-4 pb-3 flex-row items-center justify-between"
+        style={{
+          paddingTop: insets.top + 8,
+          backgroundColor: colors.surface,
+          borderBottomColor: colors.border,
+        }}
+        className="border-b px-4 pb-3 flex-row items-center justify-between"
       >
         <View className="flex-row items-center gap-3 flex-1 pr-2">
           <Pressable
             onPress={() => router.replace("/chatrooms")}
-            className="w-10 h-10 rounded-xl bg-slate-100 items-center justify-center active:bg-slate-200"
+            style={{ backgroundColor: colors.surfaceMuted }}
+            className="w-10 h-10 rounded-xl items-center justify-center active:opacity-75"
             accessibilityLabel="Back to channels"
           >
-            <Ionicons name="arrow-back" size={20} color="#0F172A" />
+            <Ionicons name="arrow-back" size={20} color={colors.text} />
           </Pressable>
 
           <View className="flex-1">
             <Text
-              className="text-base font-extrabold text-slate-900"
+              style={{ color: colors.text }}
+              className="text-base font-extrabold"
               numberOfLines={1}
             >
               #{roomDetails ? roomDetails.name : "Loading..."}
             </Text>
-            <Text className="text-xs text-slate-400" numberOfLines={1}>
+            <Text
+              style={{ color: colors.textMuted }}
+              className="text-xs"
+              numberOfLines={1}
+            >
               {roomDetails?.description || "BIT Mesra Campus Channel"}
             </Text>
           </View>
         </View>
 
-        <View
-          className={`flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border ${
-            socketConnected
-              ? "bg-emerald-50 border-emerald-200"
-              : "bg-amber-50 border-amber-200"
-          }`}
-        >
-          <View
-            className={`w-2 h-2 rounded-full ${
-              socketConnected ? "bg-emerald-500" : "bg-amber-500"
-            }`}
-          />
-          <Text
-            className={`text-[11px] font-bold ${
-              socketConnected ? "text-emerald-700" : "text-amber-700"
-            }`}
+        <View className="flex-row items-center gap-2">
+          <Pressable
+            onPress={toggleTheme}
+            style={{
+              backgroundColor: colors.surfaceMuted,
+              borderColor: colors.border,
+            }}
+            className="w-9 h-9 rounded-xl border items-center justify-center active:opacity-75"
+            accessibilityLabel="Toggle dark or light theme"
           >
-            {socketConnected ? "Live" : "Syncing"}
-          </Text>
+            <Ionicons
+              name={isDark ? "sunny-outline" : "moon-outline"}
+              size={17}
+              color={isDark ? "#FBBF24" : colors.text}
+            />
+          </Pressable>
+
+          <View
+            style={{
+              backgroundColor: socketConnected
+                ? isDark
+                  ? "rgba(16, 185, 129, 0.16)"
+                  : "#ECFDF5"
+                : isDark
+                  ? "rgba(245, 158, 11, 0.16)"
+                  : "#FFFBEB",
+              borderColor: socketConnected
+                ? isDark
+                  ? "rgba(16, 185, 129, 0.35)"
+                  : "#A7F3D0"
+                : isDark
+                  ? "rgba(245, 158, 11, 0.35)"
+                  : "#FDE68A",
+            }}
+            className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border"
+          >
+            <View
+              className={`w-2 h-2 rounded-full ${
+                socketConnected ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+            />
+            <Text
+              style={{
+                color: socketConnected
+                  ? isDark
+                    ? "#6EE7B7"
+                    : "#047857"
+                  : isDark
+                    ? "#FCD34D"
+                    : "#B45309",
+              }}
+              className="text-[11px] font-bold"
+            >
+              {socketConnected ? "Live" : "Syncing"}
+            </Text>
+          </View>
         </View>
       </View>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
         keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
       >
         <View className="flex-1">
           {loading ? (
             <View className="flex-1 justify-center items-center">
-              <ActivityIndicator size="large" color="#2563EB" />
-              <Text className="text-slate-400 text-xs mt-2">
+              <ActivityIndicator size="large" color={colors.accent} />
+              <Text
+                style={{ color: colors.textMuted }}
+                className="text-xs mt-2"
+              >
                 Loading messages...
               </Text>
             </View>
           ) : error ? (
             <View className="flex-1 justify-center items-center px-6">
               <Ionicons name="alert-circle-outline" size={34} color="#E11D48" />
-              <Text className="text-slate-900 font-bold text-base mt-2">
+              <Text
+                style={{ color: colors.text }}
+                className="font-bold text-base mt-2"
+              >
                 Failed to load channel
               </Text>
               <Pressable
@@ -300,17 +355,26 @@ export default function ChatRoomDetails() {
               }}
               ListEmptyComponent={
                 <View className="py-16 items-center px-6">
-                  <View className="w-14 h-14 rounded-2xl bg-blue-50 items-center justify-center mb-3">
+                  <View
+                    style={{ backgroundColor: colors.accentSoft }}
+                    className="w-14 h-14 rounded-2xl items-center justify-center mb-3"
+                  >
                     <Ionicons
                       name="chatbubble-ellipses-outline"
                       size={26}
-                      color="#2563EB"
+                      color={colors.accent}
                     />
                   </View>
-                  <Text className="text-slate-800 font-bold text-base">
+                  <Text
+                    style={{ color: colors.text }}
+                    className="font-bold text-base"
+                  >
                     Start the conversation
                   </Text>
-                  <Text className="text-slate-400 text-xs text-center mt-1">
+                  <Text
+                    style={{ color: colors.textMuted }}
+                    className="text-xs text-center mt-1"
+                  >
                     No messages in #{roomDetails?.name || "this channel"} yet.
                     Say hello to your peers!
                   </Text>
@@ -321,27 +385,40 @@ export default function ChatRoomDetails() {
         </View>
 
         <View
-          style={{ paddingBottom: Math.max(insets.bottom, 10) }}
-          className="px-3 pt-2.5 bg-white border-t border-slate-200 flex-row items-end gap-2"
+          style={{
+            paddingBottom: Math.max(insets.bottom, 10),
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+          }}
+          className="px-3 pt-2.5 border-t flex-row items-end gap-2"
         >
           <TouchableOpacity
-            className="bg-slate-100 w-11 h-11 rounded-full items-center justify-center active:bg-slate-200 mb-0.5"
+            style={{ backgroundColor: colors.surfaceMuted }}
+            className="w-11 h-11 rounded-full items-center justify-center active:opacity-75 mb-0.5"
             onPress={sendImageMessage}
             disabled={isUploadingImage}
             accessibilityLabel="Upload image"
           >
             {isUploadingImage ? (
-              <ActivityIndicator size="small" color="#2563EB" />
+              <ActivityIndicator size="small" color={colors.accent} />
             ) : (
-              <Ionicons name="image-outline" size={22} color="#334155" />
+              <Ionicons
+                name="image-outline"
+                size={22}
+                color={colors.textSecondary}
+              />
             )}
           </TouchableOpacity>
 
-          <View className="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 min-h-[44px] max-h-[110px] justify-center">
+          <View
+            style={{ backgroundColor: colors.surfaceMuted }}
+            className="flex-1 rounded-2xl px-4 py-2.5 min-h-[44px] max-h-[110px] justify-center"
+          >
             <TextInput
-              className="text-slate-900 text-sm p-0 m-0"
+              style={{ color: colors.text }}
+              className="text-sm p-0 m-0"
               placeholder="Message channel..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.placeholder}
               value={inputText}
               onChangeText={setInputText}
               multiline
@@ -350,11 +427,13 @@ export default function ChatRoomDetails() {
           </View>
 
           <Pressable
-            className={`w-11 h-11 rounded-full items-center justify-center mb-0.5 ${
-              inputText.trim() && !sending
-                ? "bg-blue-600 active:bg-blue-700"
-                : "bg-slate-200"
-            }`}
+            style={{
+              backgroundColor:
+                inputText.trim() && !sending
+                  ? colors.accent
+                  : colors.surfaceMuted,
+            }}
+            className="w-11 h-11 rounded-full items-center justify-center mb-0.5"
             onPress={sendMessage}
             disabled={!inputText.trim() || sending}
             accessibilityLabel="Send message"
@@ -365,7 +444,7 @@ export default function ChatRoomDetails() {
               <Ionicons
                 name="send"
                 size={18}
-                color={inputText.trim() ? "#FFFFFF" : "#94A3B8"}
+                color={inputText.trim() ? "#FFFFFF" : colors.textMuted}
               />
             )}
           </Pressable>

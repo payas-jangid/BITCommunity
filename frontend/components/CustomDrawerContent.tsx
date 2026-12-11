@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { Alert, Image, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRoleLabel } from "@/constants/campus";
+import { useTheme } from "@/context/ThemeContext";
 import { useUserProfile } from "@/context/UserProfileContext";
 
 export default function CustomDrawerContent(
@@ -17,6 +18,7 @@ export default function CustomDrawerContent(
   const { signOut } = useAuth();
   const { user } = useUser();
   const { profile } = useUserProfile();
+  const { isDark, colors, toggleTheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -32,18 +34,25 @@ export default function CustomDrawerContent(
   const initial = name.charAt(0).toUpperCase() || "B";
 
   const handleSignOut = () => {
-    Alert.alert("Sign Out", "Are you sure you want to sign out of BIT Community?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Sign Out",
-        style: "destructive",
-        onPress: () => signOut(),
-      },
-    ]);
+    Alert.alert(
+      "Sign Out",
+      "Are you sure you want to sign out of BIT Community?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Sign Out",
+          style: "destructive",
+          onPress: () => signOut(),
+        },
+      ],
+    );
   };
 
   return (
-    <View className="flex-1 bg-slate-950">
+    <View
+      style={{ backgroundColor: isDark ? "#05080F" : colors.surface }}
+      className="flex-1"
+    >
       <DrawerContentScrollView
         {...props}
         contentContainerStyle={{
@@ -57,10 +66,13 @@ export default function CustomDrawerContent(
             <Text className="text-white font-extrabold text-base">BIT</Text>
           </View>
           <View>
-            <Text className="text-white font-bold text-base tracking-tight">
+            <Text
+              style={{ color: colors.text }}
+              className="font-bold text-base tracking-tight"
+            >
               BIT Community
             </Text>
-            <Text className="text-slate-400 text-xs">
+            <Text style={{ color: colors.textMuted }} className="text-xs">
               BIT Mesra Student Hub
             </Text>
           </View>
@@ -71,13 +83,18 @@ export default function CustomDrawerContent(
             props.navigation.closeDrawer();
             router.push("/profile");
           }}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 mb-5 active:bg-slate-800"
+          style={{
+            backgroundColor: isDark ? "#111827" : colors.surfaceMuted,
+            borderColor: colors.border,
+          }}
+          className="border rounded-2xl p-3.5 mb-5 active:opacity-85"
         >
           <View className="flex-row items-center gap-3">
             {avatarUrl ? (
               <Image
                 source={{ uri: avatarUrl }}
-                className="w-12 h-12 rounded-full bg-slate-800 border border-slate-700"
+                style={{ borderColor: colors.border }}
+                className="w-12 h-12 rounded-full bg-slate-700 border"
               />
             ) : (
               <View className="w-12 h-12 rounded-full bg-blue-600 items-center justify-center">
@@ -86,13 +103,15 @@ export default function CustomDrawerContent(
             )}
             <View className="flex-1">
               <Text
-                className="text-white font-bold text-sm"
+                style={{ color: colors.text }}
+                className="font-bold text-sm"
                 numberOfLines={1}
               >
                 {name}
               </Text>
               <Text
-                className="text-slate-400 text-xs mt-0.5"
+                style={{ color: colors.textMuted }}
+                className="text-xs mt-0.5"
                 numberOfLines={1}
               >
                 {email}
@@ -101,20 +120,45 @@ export default function CustomDrawerContent(
           </View>
 
           <View className="flex-row items-center gap-2 mt-3">
-            <View className="bg-blue-500/20 border border-blue-500/30 px-2.5 py-1 rounded-lg">
-              <Text className="text-blue-300 text-[11px] font-semibold">
+            <View
+              style={{
+                backgroundColor: colors.accentSoft,
+                borderColor: colors.accentBorder,
+              }}
+              className="border px-2.5 py-1 rounded-lg"
+            >
+              <Text
+                style={{ color: colors.accentText }}
+                className="text-[11px] font-semibold"
+              >
                 {branch === "Unassigned" ? "Set Branch" : branch}
               </Text>
             </View>
-            <View className="bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
-              <Text className="text-emerald-300 text-[11px] font-semibold">
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(16, 185, 129, 0.16)"
+                  : "#ECFDF5",
+                borderColor: isDark
+                  ? "rgba(16, 185, 129, 0.35)"
+                  : "#A7F3D0",
+              }}
+              className="border px-2.5 py-1 rounded-lg"
+            >
+              <Text
+                style={{ color: isDark ? "#6EE7B7" : "#047857" }}
+                className="text-[11px] font-semibold"
+              >
                 {roleLabel}
               </Text>
             </View>
           </View>
         </Pressable>
 
-        <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-wider px-2 mb-2">
+        <Text
+          style={{ color: colors.textMuted }}
+          className="text-[11px] font-bold uppercase tracking-wider px-2 mb-2"
+        >
           Campus Navigation
         </Text>
 
@@ -122,15 +166,66 @@ export default function CustomDrawerContent(
       </DrawerContentScrollView>
 
       <View
-        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-        className="px-4 pt-3 border-t border-slate-800"
+        style={{
+          paddingBottom: Math.max(insets.bottom, 16),
+          borderTopColor: colors.border,
+        }}
+        className="px-4 pt-3 border-t gap-2.5"
       >
         <Pressable
-          onPress={handleSignOut}
-          className="flex-row items-center gap-3 px-3.5 py-3 rounded-xl bg-rose-500/10 border border-rose-500/25 active:bg-rose-500/20"
+          onPress={toggleTheme}
+          style={{
+            backgroundColor: colors.surfaceMuted,
+            borderColor: colors.border,
+          }}
+          className="flex-row items-center justify-between px-3.5 py-3 rounded-xl border active:opacity-80"
         >
-          <Ionicons name="log-out-outline" size={20} color="#FB7185" />
-          <Text className="text-rose-300 font-semibold text-sm">Sign Out</Text>
+          <View className="flex-row items-center gap-3">
+            <Ionicons
+              name={isDark ? "sunny-outline" : "moon-outline"}
+              size={20}
+              color={isDark ? "#FBBF24" : colors.text}
+            />
+            <Text
+              style={{ color: colors.text }}
+              className="font-semibold text-sm"
+            >
+              {isDark ? "Light Mode" : "Dark Mode"}
+            </Text>
+          </View>
+          <View
+            className={`px-2 py-0.5 rounded-full ${
+              isDark ? "bg-amber-500/20" : "bg-slate-200"
+            }`}
+          >
+            <Text
+              style={{ color: isDark ? "#FCD34D" : "#475569" }}
+              className="text-[10px] font-bold uppercase"
+            >
+              {isDark ? "Dark" : "Light"}
+            </Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          onPress={handleSignOut}
+          style={{
+            backgroundColor: isDark ? "rgba(244, 63, 94, 0.12)" : "#FFF1F2",
+            borderColor: isDark ? "rgba(244, 63, 94, 0.3)" : "#FECDD3",
+          }}
+          className="flex-row items-center gap-3 px-3.5 py-3 rounded-xl border active:opacity-80"
+        >
+          <Ionicons
+            name="log-out-outline"
+            size={20}
+            color={isDark ? "#FB7185" : "#E11D48"}
+          />
+          <Text
+            style={{ color: isDark ? "#FDA4AF" : "#E11D48" }}
+            className="font-semibold text-sm"
+          >
+            Sign Out
+          </Text>
         </Pressable>
       </View>
     </View>
